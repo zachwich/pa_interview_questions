@@ -1,1 +1,12 @@
-placeholder
+[
+  {
+    "cat": "Motivational",
+    "q": "Why do you want to become a Physician Assistant?",
+    "tip": "Go beyond “I want to help people.” Anchor your answer in a specific patient moment, mentor, or personal experience that showed you why the PA role fits you."
+  },
+  {
+    "cat": "Motivational",
+    "q": "Why PA and not medicine (MD/DO) or a Nurse Practitioner?",
+    "tip": "Show you understand the differences in training, philosophy, and practice. Emphasize collaboration, flexibility, and the medical model without disparaging other professions."
+  }
+]
