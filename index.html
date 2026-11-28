@@ -38,6 +38,10 @@
     .top-links { margin-bottom: 1rem; font-size: 0.85rem; }
     .top-links a { color: var(--accent-soft); text-decoration: none; margin: 0 0.5rem; }
     .top-links a:hover { text-decoration: underline; }
+    .load-note {
+      font-size: 0.8rem; color: var(--warning); text-align: center;
+      max-width: 560px; margin: -0.25rem 0 0.9rem;
+    }
 
     .panel {
       background: var(--surface); border: 1px solid var(--border);
@@ -295,12 +299,13 @@
 <body>
   <header>
     <h1>PA School Interview Flashcards</h1>
-    <p>Scenario &amp; behavioral practice · Flip for focus notes</p>
+    <p id="tagline">Scenario &amp; behavioral practice · Flip for focus notes</p>
   </header>
 
   <div class="top-links">
     <a href="admin.html">Admin · Edit questions</a>
   </div>
+  <p class="load-note" id="loadNote" hidden></p>
 
   <div class="panel">
     <div class="panel-row">
@@ -311,12 +316,6 @@
 
     <div class="panel-row" id="filterRow">
       <span class="panel-label">Question types (select one or more)</span>
-      <button class="filter-btn active" data-cat="all">All</button>
-      <button class="filter-btn" data-cat="Behavioral">Behavioral</button>
-      <button class="filter-btn" data-cat="Ethical / Situational">Ethical / Situational</button>
-      <button class="filter-btn" data-cat="Personal">Personal</button>
-      <button class="filter-btn" data-cat="Motivational">Motivational</button>
-      <button class="filter-btn" data-cat="Profession">Profession</button>
       <span class="filter-hint">Click multiple categories to combine them. “All” clears the selection.</span>
     </div>
 
@@ -386,74 +385,29 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = "paInterviewQuestions";
+    const CACHE_KEY = "paQuestionsSharedCache";
     const TEST_SIZE = 10;
+    const PREFERRED_CATS = ["Behavioral", "Ethical / Situational", "Personal", "Motivational", "Profession"];
 
-    const DEFAULT_QUESTIONS = [
-      { cat: "Motivational", q: "Why do you want to become a Physician Assistant?", tip: "Go beyond “I want to help people.” Anchor your answer in a specific patient moment, mentor, or personal experience that showed you why the PA role fits you." },
-      { cat: "Motivational", q: "Why PA and not medicine (MD/DO) or a Nurse Practitioner?", tip: "Show you understand the differences in training, philosophy, and practice. Emphasize collaboration, flexibility, and the medical model without disparaging other professions." },
-      { cat: "Motivational", q: "Why do you want to attend our PA program specifically?", tip: "Name concrete elements: mission, curriculum structure, clinical sites, faculty, location, or community focus. Generic praise is easy to spot." },
-      { cat: "Motivational", q: "Tell me about yourself.", tip: "Keep it to ~90 seconds. Structure: present role → pivotal experience that led you toward PA → why this program / what you bring." },
-      { cat: "Motivational", q: "What does a PA do on a care team, and how do you see yourself working with physicians?", tip: "Demonstrate you understand supervised practice, shared decision-making, and the value of the collaborative model." },
-      { cat: "Behavioral", q: "Tell me about a time you worked effectively as part of a team.", tip: "Use STAR (Situation, Task, Action, Result). Highlight communication, role clarity, and how the team outcome improved because of your contribution." },
-      { cat: "Behavioral", q: "Describe a time you disagreed with someone on a team and how you handled it.", tip: "Focus on respectful communication, patient safety or shared goals, and the resolution. Avoid blaming the other person." },
-      { cat: "Behavioral", q: "Tell me about a mistake you made and what you did next.", tip: "Choose a real, non-catastrophic example. Own it, show what you learned, and how you changed your process afterward." },
-      { cat: "Behavioral", q: "Describe a time you faced a significant challenge or failure.", tip: "Programs look for resilience and self-awareness. Show the recovery and growth, not just the hardship." },
-      { cat: "Behavioral", q: "Tell me about a time your compassion made a difference for a patient.", tip: "Be specific about the patient’s situation and the concrete actions you took. End with the impact you observed." },
-      { cat: "Behavioral", q: "How do you handle stress, and what will you do when PA school gets hard?", tip: "Name habits you already use (exercise, scheduling, support network). Give one example where those habits helped you under pressure." },
-      { cat: "Behavioral", q: "Describe a difficult interaction with a patient or coworker.", tip: "Show emotional regulation, active listening, and a professional resolution. Avoid gossip or venting." },
-      { cat: "Behavioral", q: "Tell me about a time you had to adapt quickly to a change in plans.", tip: "Highlight flexibility and problem-solving under uncertainty—skills that transfer directly to clinical settings." },
-      { cat: "Ethical / Situational", q: "What would you do if you witnessed a colleague making a medical error?", tip: "Prioritize patient safety first, then address the colleague and appropriate reporting channels. Show you can act without drama or cover-up." },
-      { cat: "Ethical / Situational", q: "A patient refuses a treatment you believe is medically necessary. How do you respond?", tip: "Respect autonomy, explore their reasons, educate without coercion, involve the team/physician, and document. There is rarely one “correct” answer." },
-      { cat: "Ethical / Situational", q: "How would you handle a situation where patient confidentiality conflicts with safety concerns?", tip: "Walk through your reasoning out loud: identify the competing values, gather facts, consider who is affected, and state a defensible first step." },
-      { cat: "Ethical / Situational", q: "You overhear a classmate discussing a patient’s protected health information in a public area. What do you do?", tip: "Protect the patient immediately, then address the classmate privately and escalate if needed. Shows professionalism and integrity." },
-      { cat: "Profession", q: "What are some of the biggest challenges facing the PA profession today?", tip: "Possible angles: scope-of-practice variation by state, reimbursement, burnout, title change discussions, or workforce shortages. Stay informed and balanced." },
-      { cat: "Profession", q: "How have your patient-care or shadowing experiences prepared you for PA school?", tip: "Connect specific hours and settings to skills: history-taking, teamwork, seeing the PA role in action, or understanding social determinants of health." },
-      { cat: "Profession", q: "What qualities make an excellent Physician Assistant?", tip: "Pick 2–3 (e.g., clinical reasoning, empathy, clear communication, lifelong learning) and briefly illustrate each with an observation from your experience." },
-      { cat: "Profession", q: "How do you stay current with medical knowledge and healthcare trends?", tip: "Mention concrete habits: journals, podcasts, professional orgs (AAPA), CME plans, or following policy changes that affect PAs." },
-      { cat: "Personal", q: "What is your greatest strength? What is an area you are working to improve?", tip: "Strength: back it with an example. Weakness: choose something real but not core to patient safety, and show the steps you are already taking." },
-      { cat: "Personal", q: "Where do you see yourself in five to ten years as a PA?", tip: "Show commitment to the profession while remaining flexible. Mentorship, specialty interest, or serving a particular community are strong angles." },
-      { cat: "Personal", q: "How will you contribute to the diversity of our incoming class and to the PA profession?", tip: "Speak from your genuine background, experiences, or perspectives. Avoid tokenizing yourself or others." },
-      { cat: "Personal", q: "What does professionalism mean to you in a healthcare setting?", tip: "Cover reliability, respect, accountability, appearance/communication standards, and putting the patient first even when it’s inconvenient." },
-      { cat: "Behavioral", q: "How do you juggle multiple responsibilities?", tip: "Time blocking (calendar + to-do lists) and prioritization of what needs to get done first.\nCommunicating and delegating when needed." },
-      { cat: "Behavioral", q: "Tell me about a time things did not go your way.", tip: "In clinic, plans change constantly—patients change procedures, rashes are more complex than expected, paperwork lengthens visits and pushes the schedule.\nImportant to pivot and adjust. Most important is to prioritize the patient: if the schedule gets pushed slightly, it’s to give quality care." },
-      { cat: "Behavioral", q: "How do you deal with high-stress environments?", tip: "I thrive in high-stress environments. I become hyper-focused—it forces me to drown out the noise and concentrate on the tasks at hand." },
-      { cat: "Behavioral", q: "Tell me about a time you disagreed with a team decision.", tip: "I would first ask a clarifying question to understand why the team reached that decision. If I still disagree, I would voice my concerns in a way that gives insight into my thought process—respectfully and focused on the shared goal." },
-      { cat: "Behavioral", q: "Tell me about a time two members in your cohort had a disagreement. How would you handle it?", tip: "Best course is usually to mediate. Talk to both parties, understand each POV, then encourage them to speak with one another while helping each see the other’s perspective." },
-      { cat: "Behavioral", q: "Tell me about a conflict and how you resolved it.", tip: "Practice out loud with a real example. Use STAR. Focus on the resolution and what you learned." },
-      { cat: "Behavioral", q: "Tell me about negative feedback you received.", tip: "Choose real feedback, own it, and show the specific steps you took to improve. Demonstrates maturity and growth mindset." },
-      { cat: "Personal", q: "Define professionalism and give an example.", tip: "My definition of professionalism revolves around proper respect for the people around you. It means having good judgment, conducting yourself politely, and taking accountability." },
-      { cat: "Ethical / Situational", q: "Your preceptor shows you a procedural shortcut. What do you do?", tip: "Consider patient safety, whether the shortcut is within protocol/policy, and how you would respond respectfully while protecting the patient and your own integrity." },
-      { cat: "Ethical / Situational", q: "Tell me about a medical mistake or medication misunderstanding.", tip: "Own the situation, describe what you did immediately for the patient, how you communicated, and what system or personal change prevented recurrence." },
-      { cat: "Ethical / Situational", q: "What if you were the one who gave the wrong instructions?", tip: "Prioritize patient safety, correct the error as soon as possible, notify the appropriate team members, document, and reflect on prevention." },
-      { cat: "Personal", q: "How will you study in PA school?", tip: "Be specific about methods (spaced repetition, active recall, group vs solo, time blocking) and how you have already tested them successfully." },
-      { cat: "Personal", q: "Describe an experience with diversity in healthcare.", tip: "Share a concrete story. Show what you learned about different backgrounds, communication styles, or health beliefs and how it shapes the care you want to give." },
-      { cat: "Motivational", q: "What do you bring to the table over other applicants?", tip: "Be concrete and humble. Highlight unique experiences, skills, or perspectives without putting others down." },
-      { cat: "Motivational", q: "How have your diverse experiences prepared you to become a PA?", tip: "Connect specific experiences to the competencies PAs need: adaptability, cultural humility, teamwork, resilience, or patient advocacy." }
+    // Used only when questions.json cannot be fetched and this browser has no saved copy.
+    const FALLBACK_QUESTIONS = [
+      {
+        cat: "Motivational",
+        q: "Why do you want to become a Physician Assistant?",
+        tip: "Go beyond “I want to help people.” Anchor your answer in a specific patient moment, mentor, or personal experience that showed you why the PA role fits you."
+      }
     ];
 
-    function loadQuestions() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch (e) {}
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_QUESTIONS));
-      return [...DEFAULT_QUESTIONS];
-    }
-
-    let questions = loadQuestions();
-    let deck = [...questions];
+    let questions = [];
+    let deck = [];
     let index = 0;
     let selectedCats = new Set(["all"]);
     let mode = "practice";
-
-    // Test mode state
-    let viewed = [];       // boolean per card index
-    let markedReview = []; // boolean per card index
+    let viewed = [];
+    let markedReview = [];
     let highestReached = 0;
+    let fetchGen = 0;
+    let loadSource = "";
 
     const cardEl = document.getElementById("card");
     const qFront = document.getElementById("q-front");
@@ -472,6 +426,124 @@
     const cardProgress = document.getElementById("cardProgress");
     const qListSide = document.getElementById("qListSide");
     const markReviewBtn = document.getElementById("markReviewBtn");
+    const loadNote = document.getElementById("loadNote");
+    const tagline = document.getElementById("tagline");
+
+    function normalizeBank(data) {
+      if (!Array.isArray(data)) throw new Error("Question bank is not a list");
+      const list = data.filter(function (item) {
+        return item && typeof item.q === "string" && item.q.trim();
+      }).map(function (item) {
+        return {
+          cat: String(item.cat || "Behavioral").trim() || "Behavioral",
+          q: String(item.q).trim(),
+          tip: item.tip == null ? "" : String(item.tip)
+        };
+      });
+      if (!list.length) throw new Error("Question bank is empty");
+      return list;
+    }
+
+    function readCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        return normalizeBank(JSON.parse(raw));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeCache(list) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function showLoadNote(source, count) {
+      if (source === "network") {
+        loadNote.hidden = true;
+        loadNote.textContent = "";
+        tagline.textContent = count + " questions in the shared bank · Flip for focus notes";
+        return;
+      }
+      loadNote.hidden = false;
+      if (source === "cache") {
+        loadNote.textContent = "You’re offline, so this is the last shared bank saved on this device. It will refresh when questions.json loads again.";
+        tagline.textContent = count + " questions from this device · Flip for focus notes";
+      } else {
+        loadNote.textContent = "Couldn’t load the shared question bank (questions.json), and this browser has no saved copy. Showing a small fallback until it loads.";
+        tagline.textContent = "Fallback question · Flip for focus notes";
+      }
+    }
+
+    function uniqueCategories(list) {
+      const present = [];
+      list.forEach(function (item) {
+        if (item.cat && present.indexOf(item.cat) === -1) present.push(item.cat);
+      });
+      present.sort(function (a, b) {
+        const ia = PREFERRED_CATS.indexOf(a);
+        const ib = PREFERRED_CATS.indexOf(b);
+        if (ia === -1 && ib === -1) return a.localeCompare(b);
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
+      return present;
+    }
+
+    function renderCategoryFilters() {
+      const row = document.getElementById("filterRow");
+      const hint = row.querySelector(".filter-hint");
+      row.querySelectorAll(".filter-btn").forEach(function (btn) { btn.remove(); });
+      const cats = uniqueCategories(questions);
+      const frag = document.createDocumentFragment();
+      function makeBtn(cat, label) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-btn";
+        btn.dataset.cat = cat;
+        btn.textContent = label;
+        frag.appendChild(btn);
+      }
+      makeBtn("all", "All");
+      cats.forEach(function (cat) { makeBtn(cat, cat); });
+      hint.before(frag);
+      const allowed = new Set(cats);
+      selectedCats.forEach(function (cat) {
+        if (cat !== "all" && !allowed.has(cat)) selectedCats.delete(cat);
+      });
+      if (selectedCats.size === 0) selectedCats.add("all");
+      updateFilterUI();
+    }
+
+    function commitBank(list, source) {
+      const changed = JSON.stringify(list) !== JSON.stringify(questions);
+      questions = list;
+      loadSource = source;
+      renderCategoryFilters();
+      if (source === "network") writeCache(list);
+      showLoadNote(source, list.length);
+      if (mode === "test" && deck.length) return;
+      if (!changed && deck.length) return;
+      rebuildPracticeDeck();
+    }
+
+    async function loadSharedBank() {
+      const gen = ++fetchGen;
+      try {
+        const res = await fetch("questions.json?v=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const list = normalizeBank(await res.json());
+        if (gen !== fetchGen) return;
+        commitBank(list, "network");
+      } catch (err) {
+        if (gen !== fetchGen) return;
+        if (loadSource === "network") return;
+        const cached = readCache();
+        if (cached) commitBank(cached, "cache");
+        else commitBank(FALLBACK_QUESTIONS.map(function (item) { return Object.assign({}, item); }), "fallback");
+      }
+    }
 
     function getFilteredQuestions() {
       if (selectedCats.has("all") || selectedCats.size === 0) {
@@ -538,7 +610,7 @@
       viewed = deck.map(() => false);
       markedReview = deck.map(() => false);
       highestReached = 0;
-      viewed[0] = true;
+      if (deck.length) viewed[0] = true;
 
       testActions.classList.add("visible");
       testProgressWrap.classList.add("visible");
@@ -567,10 +639,10 @@
     }
 
     function buildSideList() {
-      // Keep the label, clear numbers
       qListSide.innerHTML = '<span class="side-label">Q</span>';
       for (let i = 0; i < deck.length; i++) {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "q-num";
         btn.textContent = i + 1;
         btn.dataset.idx = i;
@@ -599,7 +671,7 @@
     }
 
     function toggleReview() {
-      if (mode !== "test") return;
+      if (mode !== "test" || !deck.length) return;
       markedReview[index] = !markedReview[index];
       markReviewBtn.classList.toggle("active", markedReview[index]);
       markReviewBtn.textContent = markedReview[index] ? "Marked for review ✓" : "Mark for review";
@@ -609,15 +681,10 @@
 
     function jumpTo(i) {
       if (mode !== "test") return;
-      if (!viewed[i]) return; // can't jump to unreached
+      if (!viewed[i]) return;
       index = i;
       cardEl.classList.remove("flipped");
       updateCard();
-    }
-
-    function maybeFinish() {
-      // Optional: show done when they've viewed all and try to go past the end
-      // We'll show done when they click Next on the last card
     }
 
     function showDone() {
@@ -637,8 +704,11 @@
 
     function updateCard() {
       if (deck.length === 0) {
-        qFront.textContent = "No questions match your selected types. Choose different filters or add questions in Admin.";
+        qFront.textContent = questions.length
+          ? "No questions match your selected types. Choose different filters or add questions in Admin."
+          : "Loading questions…";
         qBack.textContent = "";
+        catFront.textContent = "";
         totalEl.textContent = "0";
         currentEl.textContent = "0";
         prevBtn.disabled = true;
@@ -672,16 +742,17 @@
 
     function flipCard() {
       if (doneScreen.classList.contains("visible")) return;
+      if (!deck.length) return;
       cardEl.classList.toggle("flipped");
     }
 
     function nextCard() {
+      if (!deck.length) return;
       if (index < deck.length - 1) {
         index++;
         cardEl.classList.remove("flipped");
         updateCard();
       } else if (mode === "test") {
-        // Last card — finish session
         showDone();
       }
     }
@@ -710,12 +781,13 @@
     }
 
     document.getElementById("filterRow").addEventListener("click", (e) => {
-      if (e.target.classList.contains("filter-btn")) {
-        toggleFilter(e.target.dataset.cat);
-      }
+      const btn = e.target.closest(".filter-btn");
+      if (btn) toggleFilter(btn.dataset.cat);
     });
 
     document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.code === "Space") {
         e.preventDefault();
         flipCard();
@@ -725,12 +797,10 @@
     });
 
     window.addEventListener("focus", () => {
-      questions = loadQuestions();
-      if (mode === "practice") rebuildPracticeDeck();
+      loadSharedBank();
     });
 
-    updateFilterUI();
-    updateCard();
+    loadSharedBank();
   </script>
 </body>
 </html>
