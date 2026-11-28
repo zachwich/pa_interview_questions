@@ -42,7 +42,7 @@
     .panel {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 1rem; padding: 1rem 1.15rem;
-      width: min(100%, 540px); margin-bottom: 1.25rem;
+      width: min(100%, 560px); margin-bottom: 1.25rem;
     }
     .panel-row {
       display: flex; flex-wrap: wrap; gap: 0.5rem;
@@ -76,7 +76,6 @@
     .filter-btn.active {
       background: rgba(56, 189, 248, 0.15); border-color: var(--accent); color: var(--accent-soft);
     }
-
     .filter-hint {
       font-size: 0.72rem; color: var(--muted); width: 100%; margin-top: 0.15rem;
     }
@@ -98,8 +97,21 @@
     .progress { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.85rem; }
     .progress strong { color: var(--accent-soft); }
 
+    /* Main layout: card + side list */
+    .main-area {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      justify-content: center;
+      width: min(100%, 680px);
+      margin-bottom: 1rem;
+    }
+
     .card-container {
-      perspective: 1200px; width: min(100%, 520px); height: 340px; margin-bottom: 1.25rem;
+      perspective: 1200px;
+      width: min(100%, 480px);
+      height: 340px;
+      flex-shrink: 1;
     }
     .card {
       width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
@@ -136,6 +148,72 @@
     }
     .card-back .hint { color: #a7f3d0; }
 
+    /* Question number list (Test Mode) */
+    .q-list-side {
+      display: none;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: 0.75rem 0.6rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      min-width: 52px;
+      align-items: center;
+    }
+    .q-list-side.visible { display: flex; }
+    .q-list-side .side-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .q-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: default;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.15s ease;
+      opacity: 0.4;
+    }
+    .q-num.viewed {
+      opacity: 1;
+      cursor: pointer;
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .q-num.viewed:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+    .q-num.current {
+      opacity: 1;
+      border-color: var(--accent-soft);
+      background: rgba(56, 189, 248, 0.25);
+      color: var(--accent-soft);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+    .q-num.review::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
     .nav {
       display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;
       justify-content: center; margin-bottom: 0.75rem;
@@ -156,18 +234,25 @@
     }
     button.shuffle:hover { border-color: var(--accent); color: var(--accent-soft); }
 
+    button.review-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    button.review-btn:hover {
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+    button.review-btn.active {
+      background: rgba(251, 191, 36, 0.15);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
     .test-actions {
       display: none; gap: 0.6rem; flex-wrap: wrap; justify-content: center; margin-bottom: 0.5rem;
     }
     .test-actions.visible { display: flex; }
-    button.got-it {
-      background: rgba(52, 211, 153, 0.15); border: 1px solid var(--success); color: var(--success);
-    }
-    button.got-it:hover { background: rgba(52, 211, 153, 0.28); }
-    button.review {
-      background: rgba(251, 191, 36, 0.12); border: 1px solid var(--warning); color: var(--warning);
-    }
-    button.review:hover { background: rgba(251, 191, 36, 0.22); }
 
     .done-screen {
       display: none; text-align: center; background: var(--surface);
@@ -191,8 +276,18 @@
       background: var(--surface); padding: 0.12rem 0.35rem; border-radius: 0.25rem;
       font-size: 0.72rem; border: 1px solid var(--border);
     }
-    @media (max-width: 480px) {
-      .card-container { height: 300px; }
+
+    @media (max-width: 600px) {
+      .main-area { flex-direction: column; align-items: center; }
+      .q-list-side {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        min-width: auto;
+        width: 100%;
+        max-width: 480px;
+      }
+      .card-container { height: 300px; width: 100%; }
       button.nav-btn { padding: 0.55rem 0.9rem; font-size: 0.82rem; }
     }
   </style>
@@ -230,8 +325,8 @@
         <div class="progress-bar-fill" id="testProgressFill"></div>
       </div>
       <div class="progress-text">
-        <span id="testProgressLabel">0 answered</span>
-        <span id="testRemainingLabel">0 left</span>
+        <span id="testProgressLabel">0 of 10 viewed</span>
+        <span id="testReviewLabel">0 marked for review</span>
       </div>
     </div>
   </div>
@@ -242,33 +337,40 @@
 
   <div class="done-screen" id="doneScreen">
     <h2>Session complete</h2>
-    <p>Nice work. Review the ones you marked for more practice.</p>
+    <p>You’ve gone through all 10 questions.</p>
     <div class="done-stats">
-      <div><strong id="statGot">0</strong> Got it</div>
-      <div><strong id="statReview">0</strong> Review</div>
+      <div><strong id="statViewed">0</strong> Viewed</div>
+      <div><strong id="statReview">0</strong> Marked for review</div>
     </div>
     <button class="nav-btn primary" onclick="restartTest()">New 10-question test</button>
     <button class="nav-btn" onclick="setMode('practice')" style="margin-left:0.5rem">Exit Test Mode</button>
   </div>
 
-  <div class="card-container" id="cardContainer">
-    <div class="card" id="card" onclick="flipCard()">
-      <div class="card-face card-front">
-        <span class="category" id="cat-front">Behavioral</span>
-        <div class="question" id="q-front">Loading…</div>
-        <div class="hint">Click card or press Space to flip</div>
+  <div class="main-area">
+    <div class="card-container" id="cardContainer">
+      <div class="card" id="card" onclick="flipCard()">
+        <div class="card-face card-front">
+          <span class="category" id="cat-front">Behavioral</span>
+          <div class="question" id="q-front">Loading…</div>
+          <div class="hint">Click card or press Space to flip</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="category" id="cat-back">Focus / Notes</span>
+          <div class="question" id="q-back"></div>
+          <div class="hint">Answer out loud · 60–90 seconds is ideal</div>
+        </div>
       </div>
-      <div class="card-face card-back">
-        <span class="category" id="cat-back">Focus / Notes</span>
-        <div class="question" id="q-back"></div>
-        <div class="hint">Answer out loud · 60–90 seconds is ideal</div>
-      </div>
+    </div>
+
+    <!-- 1–10 list (Test Mode only) -->
+    <div class="q-list-side" id="qListSide">
+      <span class="side-label">Q</span>
+      <!-- numbers injected by JS -->
     </div>
   </div>
 
   <div class="test-actions" id="testActions">
-    <button class="nav-btn got-it" onclick="rateCard('got')">✓ Got it</button>
-    <button class="nav-btn review" onclick="rateCard('review')">↻ Review again</button>
+    <button class="nav-btn review-btn" id="markReviewBtn" onclick="toggleReview()">Mark for review</button>
   </div>
 
   <div class="nav" id="navButtons">
@@ -280,7 +382,7 @@
 
   <footer>
     Keyboard: <kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>Space</kbd> flip · <kbd>S</kbd> shuffle<br />
-    Test Mode picks 10 random questions from your selected types.
+    Test Mode: 10 random questions · use the numbers on the right to jump back
   </footer>
 
   <script>
@@ -347,9 +449,11 @@
     let index = 0;
     let selectedCats = new Set(["all"]);
     let mode = "practice";
-    let testStats = { got: 0, review: 0 };
-    let testAnswered = 0;
-    let testTotal = 0;
+
+    // Test mode state
+    let viewed = [];       // boolean per card index
+    let markedReview = []; // boolean per card index
+    let highestReached = 0;
 
     const cardEl = document.getElementById("card");
     const qFront = document.getElementById("q-front");
@@ -366,6 +470,8 @@
     const cardContainer = document.getElementById("cardContainer");
     const navButtons = document.getElementById("navButtons");
     const cardProgress = document.getElementById("cardProgress");
+    const qListSide = document.getElementById("qListSide");
+    const markReviewBtn = document.getElementById("markReviewBtn");
 
     function getFilteredQuestions() {
       if (selectedCats.has("all") || selectedCats.size === 0) {
@@ -390,22 +496,13 @@
         selectedCats = new Set(["all"]);
       } else {
         selectedCats.delete("all");
-        if (selectedCats.has(cat)) {
-          selectedCats.delete(cat);
-        } else {
-          selectedCats.add(cat);
-        }
-        if (selectedCats.size === 0) {
-          selectedCats.add("all");
-        }
+        if (selectedCats.has(cat)) selectedCats.delete(cat);
+        else selectedCats.add(cat);
+        if (selectedCats.size === 0) selectedCats.add("all");
       }
       updateFilterUI();
-
-      if (mode === "test") {
-        startTest();
-      } else {
-        rebuildPracticeDeck();
-      }
+      if (mode === "test") startTest();
+      else rebuildPracticeDeck();
     }
 
     function rebuildPracticeDeck() {
@@ -421,9 +518,8 @@
       document.getElementById("modeTest").classList.toggle("active", mode === "test");
       document.getElementById("modeTest").classList.toggle("test-active", mode === "test");
 
-      if (mode === "test") {
-        startTest();
-      } else {
+      if (mode === "test") startTest();
+      else {
         exitTestUI();
         rebuildPracticeDeck();
       }
@@ -439,19 +535,21 @@
       const pool = getFilteredQuestions();
       deck = sampleRandom(pool, TEST_SIZE);
       index = 0;
-      testStats = { got: 0, review: 0 };
-      testAnswered = 0;
-      testTotal = deck.length;
+      viewed = deck.map(() => false);
+      markedReview = deck.map(() => false);
+      highestReached = 0;
+      viewed[0] = true;
 
       testActions.classList.add("visible");
       testProgressWrap.classList.add("visible");
+      qListSide.classList.add("visible");
       doneScreen.classList.remove("visible");
       cardContainer.style.display = "";
       navButtons.style.display = "";
       cardProgress.style.display = "";
       document.getElementById("shuffleBtn").style.display = "none";
-      prevBtn.style.display = "none";
 
+      buildSideList();
       updateTestProgress();
       cardEl.classList.remove("flipped");
       updateCard();
@@ -460,41 +558,77 @@
     function exitTestUI() {
       testActions.classList.remove("visible");
       testProgressWrap.classList.remove("visible");
+      qListSide.classList.remove("visible");
       doneScreen.classList.remove("visible");
       cardContainer.style.display = "";
       navButtons.style.display = "";
       cardProgress.style.display = "";
       document.getElementById("shuffleBtn").style.display = "";
-      prevBtn.style.display = "";
+    }
+
+    function buildSideList() {
+      // Keep the label, clear numbers
+      qListSide.innerHTML = '<span class="side-label">Q</span>';
+      for (let i = 0; i < deck.length; i++) {
+        const btn = document.createElement("button");
+        btn.className = "q-num";
+        btn.textContent = i + 1;
+        btn.dataset.idx = i;
+        btn.addEventListener("click", () => jumpTo(i));
+        qListSide.appendChild(btn);
+      }
+      updateSideList();
+    }
+
+    function updateSideList() {
+      const buttons = qListSide.querySelectorAll(".q-num");
+      buttons.forEach((btn, i) => {
+        btn.classList.toggle("viewed", viewed[i]);
+        btn.classList.toggle("current", i === index);
+        btn.classList.toggle("review", markedReview[i]);
+      });
     }
 
     function updateTestProgress() {
-      const pct = testTotal === 0 ? 0 : (testAnswered / testTotal) * 100;
+      const viewedCount = viewed.filter(Boolean).length;
+      const reviewCount = markedReview.filter(Boolean).length;
+      const pct = deck.length === 0 ? 0 : (viewedCount / deck.length) * 100;
       document.getElementById("testProgressFill").style.width = pct + "%";
-      document.getElementById("testProgressLabel").textContent = testAnswered + " answered";
-      document.getElementById("testRemainingLabel").textContent = (testTotal - testAnswered) + " left";
+      document.getElementById("testProgressLabel").textContent = viewedCount + " of " + deck.length + " viewed";
+      document.getElementById("testReviewLabel").textContent = reviewCount + " marked for review";
     }
 
-    function rateCard(rating) {
+    function toggleReview() {
       if (mode !== "test") return;
-      if (rating === "got") testStats.got++;
-      else testStats.review++;
-      testAnswered++;
+      markedReview[index] = !markedReview[index];
+      markReviewBtn.classList.toggle("active", markedReview[index]);
+      markReviewBtn.textContent = markedReview[index] ? "Marked for review ✓" : "Mark for review";
+      updateSideList();
       updateTestProgress();
+    }
 
-      if (testAnswered >= testTotal) {
-        cardContainer.style.display = "none";
-        navButtons.style.display = "none";
-        testActions.classList.remove("visible");
-        cardProgress.style.display = "none";
-        doneScreen.classList.add("visible");
-        document.getElementById("statGot").textContent = testStats.got;
-        document.getElementById("statReview").textContent = testStats.review;
-      } else {
-        index++;
-        cardEl.classList.remove("flipped");
-        updateCard();
-      }
+    function jumpTo(i) {
+      if (mode !== "test") return;
+      if (!viewed[i]) return; // can't jump to unreached
+      index = i;
+      cardEl.classList.remove("flipped");
+      updateCard();
+    }
+
+    function maybeFinish() {
+      // Optional: show done when they've viewed all and try to go past the end
+      // We'll show done when they click Next on the last card
+    }
+
+    function showDone() {
+      cardContainer.style.display = "none";
+      navButtons.style.display = "none";
+      testActions.classList.remove("visible");
+      cardProgress.style.display = "none";
+      qListSide.classList.remove("visible");
+      doneScreen.classList.add("visible");
+      document.getElementById("statViewed").textContent = viewed.filter(Boolean).length;
+      document.getElementById("statReview").textContent = markedReview.filter(Boolean).length;
     }
 
     function restartTest() {
@@ -511,6 +645,12 @@
         nextBtn.disabled = true;
         return;
       }
+
+      if (mode === "test") {
+        viewed[index] = true;
+        if (index > highestReached) highestReached = index;
+      }
+
       const item = deck[index];
       catFront.textContent = item.cat;
       qFront.textContent = item.q;
@@ -518,8 +658,16 @@
       qBack.textContent = item.tip || "Practice your answer out loud.";
       currentEl.textContent = index + 1;
       totalEl.textContent = deck.length;
-      prevBtn.disabled = index === 0 || mode === "test";
-      nextBtn.disabled = index === deck.length - 1;
+
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = false;
+
+      if (mode === "test") {
+        markReviewBtn.classList.toggle("active", markedReview[index]);
+        markReviewBtn.textContent = markedReview[index] ? "Marked for review ✓" : "Mark for review";
+        updateSideList();
+        updateTestProgress();
+      }
     }
 
     function flipCard() {
@@ -528,16 +676,17 @@
     }
 
     function nextCard() {
-      if (mode === "test") return;
       if (index < deck.length - 1) {
         index++;
         cardEl.classList.remove("flipped");
         updateCard();
+      } else if (mode === "test") {
+        // Last card — finish session
+        showDone();
       }
     }
 
     function prevCard() {
-      if (mode === "test") return;
       if (index > 0) {
         index--;
         cardEl.classList.remove("flipped");
@@ -570,8 +719,8 @@
       if (e.code === "Space") {
         e.preventDefault();
         flipCard();
-      } else if (e.code === "ArrowRight" && mode === "practice") nextCard();
-      else if (e.code === "ArrowLeft" && mode === "practice") prevCard();
+      } else if (e.code === "ArrowRight") nextCard();
+      else if (e.code === "ArrowLeft") prevCard();
       else if ((e.key === "s" || e.key === "S") && mode === "practice") shuffleDeck();
     });
 
