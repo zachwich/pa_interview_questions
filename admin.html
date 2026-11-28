@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin · PA Interview Flashcards</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #334155;
+      --accent: #38bdf8;
+      --accent-soft: #7dd3fc;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #f87171;
+      --success: #34d399;
+      --border: rgba(148, 163, 184, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(ellipse at top, #1e293b 0%, #0f172a 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 1rem; margin-bottom: 1.75rem;
+    }
+    header h1 { font-size: 1.5rem; font-weight: 700; }
+    header a { color: var(--accent-soft); text-decoration: none; font-size: 0.9rem; }
+    header a:hover { text-decoration: underline; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
+    button {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 0.55rem 1rem; border-radius: 0.6rem; font-size: 0.875rem;
+      font-weight: 500; cursor: pointer; transition: all 0.15s ease;
+    }
+    button:hover { background: var(--surface2); border-color: var(--accent); }
+    button.primary {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7); border: none; color: white;
+    }
+    button.primary:hover { background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
+    button.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+    button.danger:hover { background: rgba(248, 113, 113, 0.15); }
+    button.ghost { background: transparent; color: var(--muted); }
+    .status { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; min-height: 1.2em; }
+    .status.ok { color: var(--success); }
+    .status.err { color: var(--danger); }
+    .form-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 1rem; padding: 1.25rem 1.5rem; margin-bottom: 2rem;
+    }
+    .form-card h2 { font-size: 1.05rem; margin-bottom: 1rem; font-weight: 600; }
+    .field { margin-bottom: 1rem; }
+    .field label {
+      display: block; font-size: 0.8rem; color: var(--muted);
+      margin-bottom: 0.35rem; font-weight: 500;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%; background: #0f172a; border: 1px solid var(--border);
+      border-radius: 0.5rem; color: var(--text); padding: 0.6rem 0.75rem;
+      font-size: 0.9rem; font-family: inherit;
+    }
+    .field textarea { min-height: 100px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none; border-color: var(--accent);
+    }
+    .form-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.5rem; }
+    .list-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;
+    }
+    .list-header h2 { font-size: 1.05rem; font-weight: 600; }
+    .count { font-size: 0.85rem; color: var(--muted); }
+    .q-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .q-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem;
+      padding: 1rem 1.15rem; display: grid; grid-template-columns: 1fr auto;
+      gap: 0.75rem; align-items: start;
+    }
+    .q-item .cat {
+      display: inline-block; font-size: 0.65rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15); color: var(--accent-soft); margin-bottom: 0.4rem;
+    }
+    .q-item .question { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.35rem; }
+    .q-item .tip {
+      font-size: 0.82rem; color: var(--muted); white-space: pre-wrap;
+      max-height: 4.5em; overflow: hidden;
+    }
+    .q-actions { display: flex; flex-direction: column; gap: 0.4rem; }
+    .q-actions button { padding: 0.35rem 0.7rem; font-size: 0.8rem; white-space: nowrap; }
+    .empty {
+      text-align: center; color: var(--muted); padding: 2rem;
+      border: 1px dashed var(--border); border-radius: 0.85rem;
+    }
+    .import-hint {
+      font-size: 0.8rem; color: var(--muted); margin-top: -0.5rem; margin-bottom: 1rem;
+    }
+    @media (max-width: 600px) {
+      .q-item { grid-template-columns: 1fr; }
+      .q-actions { flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Admin · Question Bank</h1>
+      <a href="index.html">← Back to flashcards</a>
+    </header>
+
+    <div class="toolbar">
+      <button class="primary" onclick="showAddForm()">+ Add question</button>
+      <button onclick="exportJSON()">Export JSON</button>
+      <button onclick="document.getElementById('importFile').click()">Import JSON (add)</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)" />
+      <button class="danger" onclick="resetDefaults()">Reset to defaults</button>
+    </div>
+    <p class="import-hint">Import <strong>adds</strong> new questions and skips exact duplicates (same question text). Existing cards are kept.</p>
+
+    <div class="status" id="status"></div>
+
+    <div class="form-card" id="formCard" style="display:none">
+      <h2 id="formTitle">Add question</h2>
+      <input type="hidden" id="editIndex" value="-1" />
+      <div class="field">
+        <label for="cat">Category</label>
+        <select id="cat">
+          <option>Behavioral</option>
+          <option>Ethical / Situational</option>
+          <option>Personal</option>
+          <option>Motivational</option>
+          <option>Profession</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="q">Question</label>
+        <textarea id="q" placeholder="The interview question…"></textarea>
+      </div>
+      <div class="field">
+        <label for="tip">Focus notes / sample points (shown on back of card)</label>
+        <textarea id="tip" placeholder="Key points, STAR structure, or your personal notes…"></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="primary" onclick="saveQuestion()">Save</button>
+        <button class="ghost" onclick="hideForm()">Cancel</button>
+      </div>
+    </div>
+
+    <div class="list-header">
+      <h2>Current questions</h2>
+      <span class="count" id="count">0 questions</span>
+    </div>
+    <div class="q-list" id="list"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "paInterviewQuestions";
+
+    const DEFAULT_QUESTIONS = [
+      { cat: "Motivational", q: "Why do you want to become a Physician Assistant?", tip: "Go beyond “I want to help people.” Anchor your answer in a specific patient moment, mentor, or personal experience that showed you why the PA role fits you." },
+      { cat: "Motivational", q: "Why PA and not medicine (MD/DO) or a Nurse Practitioner?", tip: "Show you understand the differences in training, philosophy, and practice. Emphasize collaboration, flexibility, and the medical model without disparaging other professions." },
+      { cat: "Motivational", q: "Why do you want to attend our PA program specifically?", tip: "Name concrete elements: mission, curriculum structure, clinical sites, faculty, location, or community focus. Generic praise is easy to spot." },
+      { cat: "Motivational", q: "Tell me about yourself.", tip: "Keep it to ~90 seconds. Structure: present role → pivotal experience that led you toward PA → why this program / what you bring." },
+      { cat: "Motivational", q: "What does a PA do on a care team, and how do you see yourself working with physicians?", tip: "Demonstrate you understand supervised practice, shared decision-making, and the value of the collaborative model." },
+      { cat: "Behavioral", q: "Tell me about a time you worked effectively as part of a team.", tip: "Use STAR (Situation, Task, Action, Result). Highlight communication, role clarity, and how the team outcome improved because of your contribution." },
+      { cat: "Behavioral", q: "Describe a time you disagreed with someone on a team and how you handled it.", tip: "Focus on respectful communication, patient safety or shared goals, and the resolution. Avoid blaming the other person." },
+      { cat: "Behavioral", q: "Tell me about a mistake you made and what you did next.", tip: "Choose a real, non-catastrophic example. Own it, show what you learned, and how you changed your process afterward." },
+      { cat: "Behavioral", q: "Describe a time you faced a significant challenge or failure.", tip: "Programs look for resilience and self-awareness. Show the recovery and growth, not just the hardship." },
+      { cat: "Behavioral", q: "Tell me about a time your compassion made a difference for a patient.", tip: "Be specific about the patient’s situation and the concrete actions you took. End with the impact you observed." },
+      { cat: "Behavioral", q: "How do you handle stress, and what will you do when PA school gets hard?", tip: "Name habits you already use (exercise, scheduling, support network). Give one example where those habits helped you under pressure." },
+      { cat: "Behavioral", q: "Describe a difficult interaction with a patient or coworker.", tip: "Show emotional regulation, active listening, and a professional resolution. Avoid gossip or venting." },
+      { cat: "Behavioral", q: "Tell me about a time you had to adapt quickly to a change in plans.", tip: "Highlight flexibility and problem-solving under uncertainty—skills that transfer directly to clinical settings." },
+      { cat: "Ethical / Situational", q: "What would you do if you witnessed a colleague making a medical error?", tip: "Prioritize patient safety first, then address the colleague and appropriate reporting channels. Show you can act without drama or cover-up." },
+      { cat: "Ethical / Situational", q: "A patient refuses a treatment you believe is medically necessary. How do you respond?", tip: "Respect autonomy, explore their reasons, educate without coercion, involve the team/physician, and document. There is rarely one “correct” answer." },
+      { cat: "Ethical / Situational", q: "How would you handle a situation where patient confidentiality conflicts with safety concerns?", tip: "Walk through your reasoning out loud: identify the competing values, gather facts, consider who is affected, and state a defensible first step." },
+      { cat: "Ethical / Situational", q: "You overhear a classmate discussing a patient’s protected health information in a public area. What do you do?", tip: "Protect the patient immediately, then address the classmate privately and escalate if needed. Shows professionalism and integrity." },
+      { cat: "Profession", q: "What are some of the biggest challenges facing the PA profession today?", tip: "Possible angles: scope-of-practice variation by state, reimbursement, burnout, title change discussions, or workforce shortages. Stay informed and balanced." },
+      { cat: "Profession", q: "How have your patient-care or shadowing experiences prepared you for PA school?", tip: "Connect specific hours and settings to skills: history-taking, teamwork, seeing the PA role in action, or understanding social determinants of health." },
+      { cat: "Profession", q: "What qualities make an excellent Physician Assistant?", tip: "Pick 2–3 (e.g., clinical reasoning, empathy, clear communication, lifelong learning) and briefly illustrate each with an observation from your experience." },
+      { cat: "Profession", q: "How do you stay current with medical knowledge and healthcare trends?", tip: "Mention concrete habits: journals, podcasts, professional orgs (AAPA), CME plans, or following policy changes that affect PAs." },
+      { cat: "Personal", q: "What is your greatest strength? What is an area you are working to improve?", tip: "Strength: back it with an example. Weakness: choose something real but not core to patient safety, and show the steps you are already taking." },
+      { cat: "Personal", q: "Where do you see yourself in five to ten years as a PA?", tip: "Show commitment to the profession while remaining flexible. Mentorship, specialty interest, or serving a particular community are strong angles." },
+      { cat: "Personal", q: "How will you contribute to the diversity of our incoming class and to the PA profession?", tip: "Speak from your genuine background, experiences, or perspectives. Avoid tokenizing yourself or others." },
+      { cat: "Personal", q: "What does professionalism mean to you in a healthcare setting?", tip: "Cover reliability, respect, accountability, appearance/communication standards, and putting the patient first even when it’s inconvenient." },
+      { cat: "Behavioral", q: "How do you juggle multiple responsibilities?", tip: "Time blocking (calendar + to-do lists) and prioritization of what needs to get done first.\nCommunicating and delegating when needed." },
+      { cat: "Behavioral", q: "Tell me about a time things did not go your way.", tip: "In clinic, plans change constantly—patients change procedures, rashes are more complex than expected, paperwork lengthens visits and pushes the schedule.\nImportant to pivot and adjust. Most important is to prioritize the patient: if the schedule gets pushed slightly, it’s to give quality care." },
+      { cat: "Behavioral", q: "How do you deal with high-stress environments?", tip: "I thrive in high-stress environments. I become hyper-focused—it forces me to drown out the noise and concentrate on the tasks at hand." },
+      { cat: "Behavioral", q: "Tell me about a time you disagreed with a team decision.", tip: "I would first ask a clarifying question to understand why the team reached that decision. If I still disagree, I would voice my concerns in a way that gives insight into my thought process—respectfully and focused on the shared goal." },
+      { cat: "Behavioral", q: "Tell me about a time two members in your cohort had a disagreement. How would you handle it?", tip: "Best course is usually to mediate. Talk to both parties, understand each POV, then encourage them to speak with one another while helping each see the other’s perspective." },
+      { cat: "Behavioral", q: "Tell me about a conflict and how you resolved it.", tip: "Practice out loud with a real example. Use STAR. Focus on the resolution and what you learned." },
+      { cat: "Behavioral", q: "Tell me about negative feedback you received.", tip: "Choose real feedback, own it, and show the specific steps you took to improve. Demonstrates maturity and growth mindset." },
+      { cat: "Personal", q: "Define professionalism and give an example.", tip: "My definition of professionalism revolves around proper respect for the people around you. It means having good judgment, conducting yourself politely, and taking accountability." },
+      { cat: "Ethical / Situational", q: "Your preceptor shows you a procedural shortcut. What do you do?", tip: "Consider patient safety, whether the shortcut is within protocol/policy, and how you would respond respectfully while protecting the patient and your own integrity." },
+      { cat: "Ethical / Situational", q: "Tell me about a medical mistake or medication misunderstanding.", tip: "Own the situation, describe what you did immediately for the patient, how you communicated, and what system or personal change prevented recurrence." },
+      { cat: "Ethical / Situational", q: "What if you were the one who gave the wrong instructions?", tip: "Prioritize patient safety, correct the error as soon as possible, notify the appropriate team members, document, and reflect on prevention." },
+      { cat: "Personal", q: "How will you study in PA school?", tip: "Be specific about methods (spaced repetition, active recall, group vs solo, time blocking) and how you have already tested them successfully." },
+      { cat: "Personal", q: "Describe an experience with diversity in healthcare.", tip: "Share a concrete story. Show what you learned about different backgrounds, communication styles, or health beliefs and how it shapes the care you want to give." },
+      { cat: "Motivational", q: "What do you bring to the table over other applicants?", tip: "Be concrete and humble. Highlight unique experiences, skills, or perspectives without putting others down." },
+      { cat: "Motivational", q: "How have your diverse experiences prepared you to become a PA?", tip: "Connect specific experiences to the competencies PAs need: adaptability, cultural humility, teamwork, resilience, or patient advocacy." }
+    ];
+
+    let questions = [];
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) { questions = parsed; return; }
+        }
+      } catch (e) {}
+      questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      saveToStorage();
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+    }
+
+    function setStatus(msg, type) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.className = "status" + (type ? " " + type : "");
+      if (msg) setTimeout(() => { el.textContent = ""; el.className = "status"; }, 4000);
+    }
+
+    function normalizeQ(str) {
+      return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function render() {
+      const list = document.getElementById("list");
+      document.getElementById("count").textContent = questions.length + " question" + (questions.length === 1 ? "" : "s");
+      if (questions.length === 0) {
+        list.innerHTML = '<div class="empty">No questions yet. Add one above.</div>';
+        return;
+      }
+      list.innerHTML = questions.map((item, i) => `
+        <div class="q-item">
+          <div>
+            <span class="cat">${escapeHtml(item.cat)}</span>
+            <div class="question">${escapeHtml(item.q)}</div>
+            <div class="tip">${escapeHtml(item.tip || "")}</div>
+          </div>
+          <div class="q-actions">
+            <button onclick="editQuestion(${i})">Edit</button>
+            <button class="danger" onclick="deleteQuestion(${i})">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function showAddForm() {
+      document.getElementById("formTitle").textContent = "Add question";
+      document.getElementById("editIndex").value = "-1";
+      document.getElementById("cat").value = "Behavioral";
+      document.getElementById("q").value = "";
+      document.getElementById("tip").value = "";
+      document.getElementById("formCard").style.display = "block";
+      document.getElementById("q").focus();
+    }
+
+    function hideForm() {
+      document.getElementById("formCard").style.display = "none";
+    }
+
+    function editQuestion(i) {
+      const item = questions[i];
+      document.getElementById("formTitle").textContent = "Edit question";
+      document.getElementById("editIndex").value = i;
+      document.getElementById("cat").value = item.cat;
+      document.getElementById("q").value = item.q;
+      document.getElementById("tip").value = item.tip || "";
+      document.getElementById("formCard").style.display = "block";
+      document.getElementById("q").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function saveQuestion() {
+      const cat = document.getElementById("cat").value.trim();
+      const q = document.getElementById("q").value.trim();
+      const tip = document.getElementById("tip").value.trim();
+      const idx = parseInt(document.getElementById("editIndex").value, 10);
+      if (!q) { setStatus("Question text is required.", "err"); return; }
+      const item = { cat, q, tip };
+      if (idx >= 0 && idx < questions.length) {
+        questions[idx] = item;
+        setStatus("Question updated.", "ok");
+      } else {
+        questions.push(item);
+        setStatus("Question added.", "ok");
+      }
+      saveToStorage();
+      hideForm();
+      render();
+    }
+
+    function deleteQuestion(i) {
+      if (!confirm("Delete this question?")) return;
+      questions.splice(i, 1);
+      saveToStorage();
+      setStatus("Question deleted.", "ok");
+      render();
+    }
+
+    function resetDefaults() {
+      if (!confirm("Replace the entire bank with the original default questions? Your edits will be lost.")) return;
+      questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      saveToStorage();
+      setStatus("Reset to defaults.", "ok");
+      hideForm();
+      render();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(questions, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pa-interview-questions.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("Exported.", "ok");
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data)) throw new Error("Not an array");
+          const cleaned = data
+            .filter(item => item && typeof item.q === "string" && item.q.trim())
+            .map(item => ({
+              cat: item.cat || "Behavioral",
+              q: String(item.q).trim(),
+              tip: item.tip != null ? String(item.tip) : ""
+            }));
+          if (cleaned.length === 0) throw new Error("No valid questions found");
+
+          // Merge: add only non-duplicates (compare normalized question text)
+          const existing = new Set(questions.map(q => normalizeQ(q.q)));
+          let added = 0;
+          let skipped = 0;
+          cleaned.forEach(item => {
+            const key = normalizeQ(item.q);
+            if (existing.has(key)) {
+              skipped++;
+            } else {
+              questions.push(item);
+              existing.add(key);
+              added++;
+            }
+          });
+
+          saveToStorage();
+          setStatus(`Import complete: ${added} added, ${skipped} duplicate${skipped === 1 ? "" : "s"} skipped.`, "ok");
+          hideForm();
+          render();
+        } catch (err) {
+          setStatus("Import failed: " + err.message, "err");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    load();
+    render();
+  </script>
+</body>
+</html>

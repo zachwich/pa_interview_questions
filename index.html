@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PA School Interview Flashcards</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #334155;
+      --accent: #38bdf8;
+      --accent-soft: #7dd3fc;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(ellipse at top, #1e293b 0%, #0f172a 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.25rem;
+      line-height: 1.5;
+    }
+    header { text-align: center; margin-bottom: 1rem; max-width: 640px; }
+    header h1 {
+      font-size: clamp(1.4rem, 4vw, 1.85rem);
+      font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.25rem;
+    }
+    header p { color: var(--muted); font-size: 0.9rem; }
+    .top-links { margin-bottom: 1rem; font-size: 0.85rem; }
+    .top-links a { color: var(--accent-soft); text-decoration: none; margin: 0 0.5rem; }
+    .top-links a:hover { text-decoration: underline; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 1rem; padding: 1rem 1.15rem;
+      width: min(100%, 540px); margin-bottom: 1.25rem;
+    }
+    .panel-row {
+      display: flex; flex-wrap: wrap; gap: 0.5rem;
+      align-items: center; margin-bottom: 0.75rem;
+    }
+    .panel-row:last-child { margin-bottom: 0; }
+    .panel-label {
+      font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); width: 100%; margin-bottom: 0.15rem;
+    }
+
+    .mode-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 0.45rem 0.9rem; border-radius: 999px; font-size: 0.8rem;
+      font-weight: 500; cursor: pointer; transition: all 0.15s ease;
+    }
+    .mode-btn:hover { border-color: var(--accent); color: var(--accent-soft); }
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent-soft);
+    }
+    .mode-btn.test-active {
+      background: rgba(52, 211, 153, 0.18); border-color: var(--success); color: var(--success);
+    }
+
+    .filter-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.78rem;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent-soft); }
+    .filter-btn.active {
+      background: rgba(56, 189, 248, 0.15); border-color: var(--accent); color: var(--accent-soft);
+    }
+
+    .filter-hint {
+      font-size: 0.72rem; color: var(--muted); width: 100%; margin-top: 0.15rem;
+    }
+
+    .progress-bar-wrap { margin-top: 0.6rem; display: none; }
+    .progress-bar-wrap.visible { display: block; }
+    .progress-bar-bg {
+      height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, #0ea5e9, #34d399);
+      border-radius: 999px; width: 0%; transition: width 0.3s ease;
+    }
+    .progress-text {
+      font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem;
+      display: flex; justify-content: space-between;
+    }
+
+    .progress { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.85rem; }
+    .progress strong { color: var(--accent-soft); }
+
+    .card-container {
+      perspective: 1200px; width: min(100%, 520px); height: 340px; margin-bottom: 1.25rem;
+    }
+    .card {
+      width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1); cursor: pointer;
+    }
+    .card.flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 1.25rem;
+      padding: 1.5rem 1.35rem; display: flex; flex-direction: column;
+      justify-content: space-between; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      border: 1px solid var(--border);
+    }
+    .card-front { background: linear-gradient(145deg, #1e3a5f 0%, #1e293b 100%); }
+    .card-back {
+      background: linear-gradient(145deg, #0f766e 0%, #134e4a 100%);
+      transform: rotateY(180deg);
+    }
+    .category {
+      display: inline-block; font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 0.25rem 0.65rem; border-radius: 999px;
+      background: rgba(255,255,255,0.12); color: var(--accent-soft); width: fit-content;
+    }
+    .card-back .category { background: rgba(255,255,255,0.15); color: #a7f3d0; }
+    .question {
+      font-size: clamp(1.05rem, 2.8vw, 1.25rem); font-weight: 600; line-height: 1.45;
+      flex: 1; display: flex; align-items: center; padding: 0.6rem 0; overflow-y: auto;
+    }
+    .card-back .question {
+      font-size: 0.92rem; font-weight: 500; color: #ecfdf5; white-space: pre-wrap;
+    }
+    .hint {
+      font-size: 0.78rem; color: rgba(255,255,255,0.6);
+      border-top: 1px solid rgba(255,255,255,0.12); padding-top: 0.7rem;
+    }
+    .card-back .hint { color: #a7f3d0; }
+
+    .nav {
+      display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;
+      justify-content: center; margin-bottom: 0.75rem;
+    }
+    button.nav-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 0.65rem 1.1rem; border-radius: 0.7rem; font-size: 0.875rem;
+      font-weight: 500; cursor: pointer; transition: all 0.15s ease;
+    }
+    button.nav-btn:hover:not(:disabled) { background: var(--surface2); border-color: var(--accent); }
+    button.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.primary {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7); border: none; color: white;
+    }
+    button.primary:hover:not(:disabled) { background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
+    button.shuffle {
+      background: transparent; border: 1px dashed var(--border); color: var(--muted);
+    }
+    button.shuffle:hover { border-color: var(--accent); color: var(--accent-soft); }
+
+    .test-actions {
+      display: none; gap: 0.6rem; flex-wrap: wrap; justify-content: center; margin-bottom: 0.5rem;
+    }
+    .test-actions.visible { display: flex; }
+    button.got-it {
+      background: rgba(52, 211, 153, 0.15); border: 1px solid var(--success); color: var(--success);
+    }
+    button.got-it:hover { background: rgba(52, 211, 153, 0.28); }
+    button.review {
+      background: rgba(251, 191, 36, 0.12); border: 1px solid var(--warning); color: var(--warning);
+    }
+    button.review:hover { background: rgba(251, 191, 36, 0.22); }
+
+    .done-screen {
+      display: none; text-align: center; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 1.25rem;
+      padding: 2rem 1.5rem; width: min(100%, 420px); margin-bottom: 1.25rem;
+    }
+    .done-screen.visible { display: block; }
+    .done-screen h2 { font-size: 1.35rem; margin-bottom: 0.5rem; color: var(--success); }
+    .done-screen p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.25rem; }
+    .done-stats {
+      display: flex; justify-content: center; gap: 1.5rem;
+      margin-bottom: 1.25rem; font-size: 0.9rem;
+    }
+    .done-stats strong { color: var(--accent-soft); display: block; font-size: 1.4rem; }
+
+    footer {
+      margin-top: 1.5rem; text-align: center; color: var(--muted);
+      font-size: 0.78rem; max-width: 480px;
+    }
+    footer kbd {
+      background: var(--surface); padding: 0.12rem 0.35rem; border-radius: 0.25rem;
+      font-size: 0.72rem; border: 1px solid var(--border);
+    }
+    @media (max-width: 480px) {
+      .card-container { height: 300px; }
+      button.nav-btn { padding: 0.55rem 0.9rem; font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PA School Interview Flashcards</h1>
+    <p>Scenario &amp; behavioral practice · Flip for focus notes</p>
+  </header>
+
+  <div class="top-links">
+    <a href="admin.html">Admin · Edit questions</a>
+  </div>
+
+  <div class="panel">
+    <div class="panel-row">
+      <span class="panel-label">Mode</span>
+      <button class="mode-btn active" id="modePractice" onclick="setMode('practice')">Practice</button>
+      <button class="mode-btn" id="modeTest" onclick="setMode('test')">Test Mode (10 random)</button>
+    </div>
+
+    <div class="panel-row" id="filterRow">
+      <span class="panel-label">Question types (select one or more)</span>
+      <button class="filter-btn active" data-cat="all">All</button>
+      <button class="filter-btn" data-cat="Behavioral">Behavioral</button>
+      <button class="filter-btn" data-cat="Ethical / Situational">Ethical / Situational</button>
+      <button class="filter-btn" data-cat="Personal">Personal</button>
+      <button class="filter-btn" data-cat="Motivational">Motivational</button>
+      <button class="filter-btn" data-cat="Profession">Profession</button>
+      <span class="filter-hint">Click multiple categories to combine them. “All” clears the selection.</span>
+    </div>
+
+    <div class="progress-bar-wrap" id="testProgressWrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="testProgressFill"></div>
+      </div>
+      <div class="progress-text">
+        <span id="testProgressLabel">0 answered</span>
+        <span id="testRemainingLabel">0 left</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress" id="cardProgress">
+    Card <strong id="current">1</strong> of <strong id="total">0</strong>
+  </div>
+
+  <div class="done-screen" id="doneScreen">
+    <h2>Session complete</h2>
+    <p>Nice work. Review the ones you marked for more practice.</p>
+    <div class="done-stats">
+      <div><strong id="statGot">0</strong> Got it</div>
+      <div><strong id="statReview">0</strong> Review</div>
+    </div>
+    <button class="nav-btn primary" onclick="restartTest()">New 10-question test</button>
+    <button class="nav-btn" onclick="setMode('practice')" style="margin-left:0.5rem">Exit Test Mode</button>
+  </div>
+
+  <div class="card-container" id="cardContainer">
+    <div class="card" id="card" onclick="flipCard()">
+      <div class="card-face card-front">
+        <span class="category" id="cat-front">Behavioral</span>
+        <div class="question" id="q-front">Loading…</div>
+        <div class="hint">Click card or press Space to flip</div>
+      </div>
+      <div class="card-face card-back">
+        <span class="category" id="cat-back">Focus / Notes</span>
+        <div class="question" id="q-back"></div>
+        <div class="hint">Answer out loud · 60–90 seconds is ideal</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="test-actions" id="testActions">
+    <button class="nav-btn got-it" onclick="rateCard('got')">✓ Got it</button>
+    <button class="nav-btn review" onclick="rateCard('review')">↻ Review again</button>
+  </div>
+
+  <div class="nav" id="navButtons">
+    <button class="nav-btn" id="prev" onclick="prevCard()" disabled>← Prev</button>
+    <button class="nav-btn primary" onclick="flipCard()">Flip</button>
+    <button class="nav-btn" id="next" onclick="nextCard()">Next →</button>
+    <button class="nav-btn shuffle" id="shuffleBtn" onclick="shuffleDeck()">Shuffle</button>
+  </div>
+
+  <footer>
+    Keyboard: <kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>Space</kbd> flip · <kbd>S</kbd> shuffle<br />
+    Test Mode picks 10 random questions from your selected types.
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "paInterviewQuestions";
+    const TEST_SIZE = 10;
+
+    const DEFAULT_QUESTIONS = [
+      { cat: "Motivational", q: "Why do you want to become a Physician Assistant?", tip: "Go beyond “I want to help people.” Anchor your answer in a specific patient moment, mentor, or personal experience that showed you why the PA role fits you." },
+      { cat: "Motivational", q: "Why PA and not medicine (MD/DO) or a Nurse Practitioner?", tip: "Show you understand the differences in training, philosophy, and practice. Emphasize collaboration, flexibility, and the medical model without disparaging other professions." },
+      { cat: "Motivational", q: "Why do you want to attend our PA program specifically?", tip: "Name concrete elements: mission, curriculum structure, clinical sites, faculty, location, or community focus. Generic praise is easy to spot." },
+      { cat: "Motivational", q: "Tell me about yourself.", tip: "Keep it to ~90 seconds. Structure: present role → pivotal experience that led you toward PA → why this program / what you bring." },
+      { cat: "Motivational", q: "What does a PA do on a care team, and how do you see yourself working with physicians?", tip: "Demonstrate you understand supervised practice, shared decision-making, and the value of the collaborative model." },
+      { cat: "Behavioral", q: "Tell me about a time you worked effectively as part of a team.", tip: "Use STAR (Situation, Task, Action, Result). Highlight communication, role clarity, and how the team outcome improved because of your contribution." },
+      { cat: "Behavioral", q: "Describe a time you disagreed with someone on a team and how you handled it.", tip: "Focus on respectful communication, patient safety or shared goals, and the resolution. Avoid blaming the other person." },
+      { cat: "Behavioral", q: "Tell me about a mistake you made and what you did next.", tip: "Choose a real, non-catastrophic example. Own it, show what you learned, and how you changed your process afterward." },
+      { cat: "Behavioral", q: "Describe a time you faced a significant challenge or failure.", tip: "Programs look for resilience and self-awareness. Show the recovery and growth, not just the hardship." },
+      { cat: "Behavioral", q: "Tell me about a time your compassion made a difference for a patient.", tip: "Be specific about the patient’s situation and the concrete actions you took. End with the impact you observed." },
+      { cat: "Behavioral", q: "How do you handle stress, and what will you do when PA school gets hard?", tip: "Name habits you already use (exercise, scheduling, support network). Give one example where those habits helped you under pressure." },
+      { cat: "Behavioral", q: "Describe a difficult interaction with a patient or coworker.", tip: "Show emotional regulation, active listening, and a professional resolution. Avoid gossip or venting." },
+      { cat: "Behavioral", q: "Tell me about a time you had to adapt quickly to a change in plans.", tip: "Highlight flexibility and problem-solving under uncertainty—skills that transfer directly to clinical settings." },
+      { cat: "Ethical / Situational", q: "What would you do if you witnessed a colleague making a medical error?", tip: "Prioritize patient safety first, then address the colleague and appropriate reporting channels. Show you can act without drama or cover-up." },
+      { cat: "Ethical / Situational", q: "A patient refuses a treatment you believe is medically necessary. How do you respond?", tip: "Respect autonomy, explore their reasons, educate without coercion, involve the team/physician, and document. There is rarely one “correct” answer." },
+      { cat: "Ethical / Situational", q: "How would you handle a situation where patient confidentiality conflicts with safety concerns?", tip: "Walk through your reasoning out loud: identify the competing values, gather facts, consider who is affected, and state a defensible first step." },
+      { cat: "Ethical / Situational", q: "You overhear a classmate discussing a patient’s protected health information in a public area. What do you do?", tip: "Protect the patient immediately, then address the classmate privately and escalate if needed. Shows professionalism and integrity." },
+      { cat: "Profession", q: "What are some of the biggest challenges facing the PA profession today?", tip: "Possible angles: scope-of-practice variation by state, reimbursement, burnout, title change discussions, or workforce shortages. Stay informed and balanced." },
+      { cat: "Profession", q: "How have your patient-care or shadowing experiences prepared you for PA school?", tip: "Connect specific hours and settings to skills: history-taking, teamwork, seeing the PA role in action, or understanding social determinants of health." },
+      { cat: "Profession", q: "What qualities make an excellent Physician Assistant?", tip: "Pick 2–3 (e.g., clinical reasoning, empathy, clear communication, lifelong learning) and briefly illustrate each with an observation from your experience." },
+      { cat: "Profession", q: "How do you stay current with medical knowledge and healthcare trends?", tip: "Mention concrete habits: journals, podcasts, professional orgs (AAPA), CME plans, or following policy changes that affect PAs." },
+      { cat: "Personal", q: "What is your greatest strength? What is an area you are working to improve?", tip: "Strength: back it with an example. Weakness: choose something real but not core to patient safety, and show the steps you are already taking." },
+      { cat: "Personal", q: "Where do you see yourself in five to ten years as a PA?", tip: "Show commitment to the profession while remaining flexible. Mentorship, specialty interest, or serving a particular community are strong angles." },
+      { cat: "Personal", q: "How will you contribute to the diversity of our incoming class and to the PA profession?", tip: "Speak from your genuine background, experiences, or perspectives. Avoid tokenizing yourself or others." },
+      { cat: "Personal", q: "What does professionalism mean to you in a healthcare setting?", tip: "Cover reliability, respect, accountability, appearance/communication standards, and putting the patient first even when it’s inconvenient." },
+      { cat: "Behavioral", q: "How do you juggle multiple responsibilities?", tip: "Time blocking (calendar + to-do lists) and prioritization of what needs to get done first.\nCommunicating and delegating when needed." },
+      { cat: "Behavioral", q: "Tell me about a time things did not go your way.", tip: "In clinic, plans change constantly—patients change procedures, rashes are more complex than expected, paperwork lengthens visits and pushes the schedule.\nImportant to pivot and adjust. Most important is to prioritize the patient: if the schedule gets pushed slightly, it’s to give quality care." },
+      { cat: "Behavioral", q: "How do you deal with high-stress environments?", tip: "I thrive in high-stress environments. I become hyper-focused—it forces me to drown out the noise and concentrate on the tasks at hand." },
+      { cat: "Behavioral", q: "Tell me about a time you disagreed with a team decision.", tip: "I would first ask a clarifying question to understand why the team reached that decision. If I still disagree, I would voice my concerns in a way that gives insight into my thought process—respectfully and focused on the shared goal." },
+      { cat: "Behavioral", q: "Tell me about a time two members in your cohort had a disagreement. How would you handle it?", tip: "Best course is usually to mediate. Talk to both parties, understand each POV, then encourage them to speak with one another while helping each see the other’s perspective." },
+      { cat: "Behavioral", q: "Tell me about a conflict and how you resolved it.", tip: "Practice out loud with a real example. Use STAR. Focus on the resolution and what you learned." },
+      { cat: "Behavioral", q: "Tell me about negative feedback you received.", tip: "Choose real feedback, own it, and show the specific steps you took to improve. Demonstrates maturity and growth mindset." },
+      { cat: "Personal", q: "Define professionalism and give an example.", tip: "My definition of professionalism revolves around proper respect for the people around you. It means having good judgment, conducting yourself politely, and taking accountability." },
+      { cat: "Ethical / Situational", q: "Your preceptor shows you a procedural shortcut. What do you do?", tip: "Consider patient safety, whether the shortcut is within protocol/policy, and how you would respond respectfully while protecting the patient and your own integrity." },
+      { cat: "Ethical / Situational", q: "Tell me about a medical mistake or medication misunderstanding.", tip: "Own the situation, describe what you did immediately for the patient, how you communicated, and what system or personal change prevented recurrence." },
+      { cat: "Ethical / Situational", q: "What if you were the one who gave the wrong instructions?", tip: "Prioritize patient safety, correct the error as soon as possible, notify the appropriate team members, document, and reflect on prevention." },
+      { cat: "Personal", q: "How will you study in PA school?", tip: "Be specific about methods (spaced repetition, active recall, group vs solo, time blocking) and how you have already tested them successfully." },
+      { cat: "Personal", q: "Describe an experience with diversity in healthcare.", tip: "Share a concrete story. Show what you learned about different backgrounds, communication styles, or health beliefs and how it shapes the care you want to give." },
+      { cat: "Motivational", q: "What do you bring to the table over other applicants?", tip: "Be concrete and humble. Highlight unique experiences, skills, or perspectives without putting others down." },
+      { cat: "Motivational", q: "How have your diverse experiences prepared you to become a PA?", tip: "Connect specific experiences to the competencies PAs need: adaptability, cultural humility, teamwork, resilience, or patient advocacy." }
+    ];
+
+    function loadQuestions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_QUESTIONS));
+      return [...DEFAULT_QUESTIONS];
+    }
+
+    let questions = loadQuestions();
+    let deck = [...questions];
+    let index = 0;
+    let selectedCats = new Set(["all"]);
+    let mode = "practice";
+    let testStats = { got: 0, review: 0 };
+    let testAnswered = 0;
+    let testTotal = 0;
+
+    const cardEl = document.getElementById("card");
+    const qFront = document.getElementById("q-front");
+    const qBack = document.getElementById("q-back");
+    const catFront = document.getElementById("cat-front");
+    const catBack = document.getElementById("cat-back");
+    const currentEl = document.getElementById("current");
+    const totalEl = document.getElementById("total");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const testActions = document.getElementById("testActions");
+    const testProgressWrap = document.getElementById("testProgressWrap");
+    const doneScreen = document.getElementById("doneScreen");
+    const cardContainer = document.getElementById("cardContainer");
+    const navButtons = document.getElementById("navButtons");
+    const cardProgress = document.getElementById("cardProgress");
+
+    function getFilteredQuestions() {
+      if (selectedCats.has("all") || selectedCats.size === 0) {
+        return [...questions];
+      }
+      return questions.filter(q => selectedCats.has(q.cat));
+    }
+
+    function updateFilterUI() {
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        const cat = btn.dataset.cat;
+        if (cat === "all") {
+          btn.classList.toggle("active", selectedCats.has("all") || selectedCats.size === 0);
+        } else {
+          btn.classList.toggle("active", selectedCats.has(cat) && !selectedCats.has("all"));
+        }
+      });
+    }
+
+    function toggleFilter(cat) {
+      if (cat === "all") {
+        selectedCats = new Set(["all"]);
+      } else {
+        selectedCats.delete("all");
+        if (selectedCats.has(cat)) {
+          selectedCats.delete(cat);
+        } else {
+          selectedCats.add(cat);
+        }
+        if (selectedCats.size === 0) {
+          selectedCats.add("all");
+        }
+      }
+      updateFilterUI();
+
+      if (mode === "test") {
+        startTest();
+      } else {
+        rebuildPracticeDeck();
+      }
+    }
+
+    function rebuildPracticeDeck() {
+      deck = getFilteredQuestions();
+      index = 0;
+      cardEl.classList.remove("flipped");
+      updateCard();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById("modePractice").classList.toggle("active", mode === "practice");
+      document.getElementById("modeTest").classList.toggle("active", mode === "test");
+      document.getElementById("modeTest").classList.toggle("test-active", mode === "test");
+
+      if (mode === "test") {
+        startTest();
+      } else {
+        exitTestUI();
+        rebuildPracticeDeck();
+      }
+    }
+
+    function sampleRandom(arr, n) {
+      const copy = [...arr];
+      shuffleArray(copy);
+      return copy.slice(0, Math.min(n, copy.length));
+    }
+
+    function startTest() {
+      const pool = getFilteredQuestions();
+      deck = sampleRandom(pool, TEST_SIZE);
+      index = 0;
+      testStats = { got: 0, review: 0 };
+      testAnswered = 0;
+      testTotal = deck.length;
+
+      testActions.classList.add("visible");
+      testProgressWrap.classList.add("visible");
+      doneScreen.classList.remove("visible");
+      cardContainer.style.display = "";
+      navButtons.style.display = "";
+      cardProgress.style.display = "";
+      document.getElementById("shuffleBtn").style.display = "none";
+      prevBtn.style.display = "none";
+
+      updateTestProgress();
+      cardEl.classList.remove("flipped");
+      updateCard();
+    }
+
+    function exitTestUI() {
+      testActions.classList.remove("visible");
+      testProgressWrap.classList.remove("visible");
+      doneScreen.classList.remove("visible");
+      cardContainer.style.display = "";
+      navButtons.style.display = "";
+      cardProgress.style.display = "";
+      document.getElementById("shuffleBtn").style.display = "";
+      prevBtn.style.display = "";
+    }
+
+    function updateTestProgress() {
+      const pct = testTotal === 0 ? 0 : (testAnswered / testTotal) * 100;
+      document.getElementById("testProgressFill").style.width = pct + "%";
+      document.getElementById("testProgressLabel").textContent = testAnswered + " answered";
+      document.getElementById("testRemainingLabel").textContent = (testTotal - testAnswered) + " left";
+    }
+
+    function rateCard(rating) {
+      if (mode !== "test") return;
+      if (rating === "got") testStats.got++;
+      else testStats.review++;
+      testAnswered++;
+      updateTestProgress();
+
+      if (testAnswered >= testTotal) {
+        cardContainer.style.display = "none";
+        navButtons.style.display = "none";
+        testActions.classList.remove("visible");
+        cardProgress.style.display = "none";
+        doneScreen.classList.add("visible");
+        document.getElementById("statGot").textContent = testStats.got;
+        document.getElementById("statReview").textContent = testStats.review;
+      } else {
+        index++;
+        cardEl.classList.remove("flipped");
+        updateCard();
+      }
+    }
+
+    function restartTest() {
+      startTest();
+    }
+
+    function updateCard() {
+      if (deck.length === 0) {
+        qFront.textContent = "No questions match your selected types. Choose different filters or add questions in Admin.";
+        qBack.textContent = "";
+        totalEl.textContent = "0";
+        currentEl.textContent = "0";
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+      const item = deck[index];
+      catFront.textContent = item.cat;
+      qFront.textContent = item.q;
+      catBack.textContent = "Focus / Notes";
+      qBack.textContent = item.tip || "Practice your answer out loud.";
+      currentEl.textContent = index + 1;
+      totalEl.textContent = deck.length;
+      prevBtn.disabled = index === 0 || mode === "test";
+      nextBtn.disabled = index === deck.length - 1;
+    }
+
+    function flipCard() {
+      if (doneScreen.classList.contains("visible")) return;
+      cardEl.classList.toggle("flipped");
+    }
+
+    function nextCard() {
+      if (mode === "test") return;
+      if (index < deck.length - 1) {
+        index++;
+        cardEl.classList.remove("flipped");
+        updateCard();
+      }
+    }
+
+    function prevCard() {
+      if (mode === "test") return;
+      if (index > 0) {
+        index--;
+        cardEl.classList.remove("flipped");
+        updateCard();
+      }
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    function shuffleDeck() {
+      if (mode === "test") return;
+      shuffleArray(deck);
+      index = 0;
+      cardEl.classList.remove("flipped");
+      updateCard();
+    }
+
+    document.getElementById("filterRow").addEventListener("click", (e) => {
+      if (e.target.classList.contains("filter-btn")) {
+        toggleFilter(e.target.dataset.cat);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        flipCard();
+      } else if (e.code === "ArrowRight" && mode === "practice") nextCard();
+      else if (e.code === "ArrowLeft" && mode === "practice") prevCard();
+      else if ((e.key === "s" || e.key === "S") && mode === "practice") shuffleDeck();
+    });
+
+    window.addEventListener("focus", () => {
+      questions = loadQuestions();
+      if (mode === "practice") rebuildPracticeDeck();
+    });
+
+    updateFilterUI();
+    updateCard();
+  </script>
+</body>
+</html>
