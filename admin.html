@@ -15,9 +15,11 @@
       --muted: #94a3b8;
       --danger: #f87171;
       --success: #34d399;
+      --warning: #fbbf24;
       --border: rgba(148, 163, 184, 0.25);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
     body {
       font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: radial-gradient(ellipse at top, #1e293b 0%, #0f172a 70%);
@@ -34,6 +36,8 @@
     header h1 { font-size: 1.5rem; font-weight: 700; }
     header a { color: var(--accent-soft); text-decoration: none; font-size: 0.9rem; }
     header a:hover { text-decoration: underline; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+    .whoami { color: var(--muted); font-size: 0.85rem; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
     button {
       background: var(--surface); border: 1px solid var(--border); color: var(--text);
@@ -41,12 +45,13 @@
       font-weight: 500; cursor: pointer; transition: all 0.15s ease;
     }
     button:hover { background: var(--surface2); border-color: var(--accent); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     button.primary {
       background: linear-gradient(135deg, #0ea5e9, #0284c7); border: none; color: white;
     }
-    button.primary:hover { background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
+    button.primary:hover:not(:disabled) { background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
     button.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
-    button.danger:hover { background: rgba(248, 113, 113, 0.15); }
+    button.danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.15); }
     button.ghost { background: transparent; color: var(--muted); }
     .status { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; min-height: 1.2em; }
     .status.ok { color: var(--success); }
@@ -73,6 +78,7 @@
     .form-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.5rem; }
     .list-header {
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;
+      gap: 0.75rem; flex-wrap: wrap;
     }
     .list-header h2 { font-size: 1.05rem; font-weight: 600; }
     .count { font-size: 0.85rem; color: var(--muted); }
@@ -101,6 +107,25 @@
     .import-hint {
       font-size: 0.8rem; color: var(--muted); margin-top: -0.5rem; margin-bottom: 1rem;
     }
+    .lead { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+    .check {
+      display: flex; gap: 0.5rem; align-items: flex-start;
+      font-size: 0.85rem; color: var(--muted); margin: 0.35rem 0 0.85rem;
+    }
+    .check input { margin-top: 0.2rem; }
+    .help {
+      margin-top: 1.25rem; padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem; color: var(--muted);
+    }
+    .help h3 { color: var(--text); font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .help ol { margin: 0.35rem 0 0.6rem 1.2rem; }
+    .help li { margin: 0.28rem 0; }
+    .help a { color: var(--accent-soft); }
+    .help code {
+      font-size: 0.78rem; color: var(--accent-soft);
+      background: #0f172a; padding: 0.05rem 0.3rem; border-radius: 0.25rem;
+    }
     @media (max-width: 600px) {
       .q-item { grid-template-columns: 1fr; }
       .q-actions { flex-direction: row; }
@@ -111,153 +136,228 @@
   <div class="wrap">
     <header>
       <h1>Admin · Question Bank</h1>
-      <a href="index.html">← Back to flashcards</a>
+      <div class="header-actions">
+        <span class="whoami" id="whoami" hidden></span>
+        <button class="ghost" id="signOutBtn" type="button" hidden>Sign out</button>
+        <a href="index.html">← Back to flashcards</a>
+      </div>
     </header>
 
-    <div class="toolbar">
-      <button class="primary" onclick="showAddForm()">+ Add question</button>
-      <button onclick="exportJSON()">Export JSON</button>
-      <button onclick="document.getElementById('importFile').click()">Import JSON (add)</button>
-      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)" />
-      <button class="danger" onclick="resetDefaults()">Reset to defaults</button>
-    </div>
-    <p class="import-hint">Import <strong>adds</strong> new questions and skips exact duplicates (same question text). Existing cards are kept.</p>
+    <section class="form-card" id="loginScreen">
+      <h2>Sign in with GitHub</h2>
+      <p class="lead">Paste a fine-grained personal access token that can push to <strong>zachwich/pa_interview_questions</strong>. The editor stays closed until GitHub accepts the token.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="tokenInput">GitHub personal access token</label>
+          <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="github_pat_…" />
+        </div>
+        <label class="check"><input type="checkbox" id="showToken" /> Show token</label>
+        <label class="check"><input type="checkbox" id="rememberMe" /> Remember me on this device (saves the token in this browser’s local storage until you sign out)</label>
+        <div class="form-actions">
+          <button class="primary" type="submit" id="signInBtn">Sign in</button>
+        </div>
+      </form>
+      <div class="status err" id="loginError" role="alert"></div>
+      <div class="help">
+        <h3>How to create the token</h3>
+        <ol>
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+          <li>Name it (for example <em>PA interview admin</em>) and choose an expiration.</li>
+          <li>Resource owner: <strong>zachwich</strong>.</li>
+          <li>Repository access: <strong>Only select repositories</strong>, then <strong>pa_interview_questions</strong>.</li>
+          <li>Repository permissions: <strong>Contents → Read and write</strong>. Metadata stays <strong>Read-only</strong> (GitHub includes that automatically).</li>
+          <li>Generate the token and paste it here. It starts with <code>github_pat_</code>.</li>
+        </ol>
+        <p>The token is sent only to GitHub to verify access and to publish <code>questions.json</code>. It stays in this tab’s session storage, or in local storage if you check remember me. It is never written into the repository. Sign out on a shared computer. Revoke a leaked token at <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">Fine-grained tokens</a>.</p>
+      </div>
+    </section>
 
-    <div class="status" id="status"></div>
+    <section id="editor" hidden>
+      <div class="toolbar">
+        <button class="primary" type="button" id="addBtn">+ Add question</button>
+        <button type="button" id="publishBtn">Publish to GitHub</button>
+        <button type="button" id="exportBtn">Export JSON</button>
+        <button type="button" id="importBtn">Import JSON (add)</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden />
+        <button type="button" id="discardBtn">Discard unpublished changes</button>
+        <button type="button" id="restoreBtn" hidden>Restore unpublished edits</button>
+      </div>
+      <p class="import-hint">Add, edit, delete, and import stay in this browser until you <strong>Publish to GitHub</strong>. Import adds questions and skips exact duplicates (same question text). Publish commits <code>questions.json</code> on <code>main</code> so everyone sees it.</p>
+      <div class="status" id="status" role="status"></div>
 
-    <div class="form-card" id="formCard" style="display:none">
-      <h2 id="formTitle">Add question</h2>
-      <input type="hidden" id="editIndex" value="-1" />
-      <div class="field">
-        <label for="cat">Category</label>
-        <select id="cat">
-          <option>Behavioral</option>
-          <option>Ethical / Situational</option>
-          <option>Personal</option>
-          <option>Motivational</option>
-          <option>Profession</option>
-        </select>
+      <div class="form-card" id="formCard" hidden>
+        <h2 id="formTitle">Add question</h2>
+        <input type="hidden" id="editIndex" value="-1" />
+        <div class="field">
+          <label for="cat">Category</label>
+          <input id="cat" list="catList" placeholder="Behavioral" />
+          <datalist id="catList"></datalist>
+        </div>
+        <div class="field">
+          <label for="q">Question</label>
+          <textarea id="q" placeholder="The interview question…"></textarea>
+        </div>
+        <div class="field">
+          <label for="tip">Focus notes / sample points (shown on back of card)</label>
+          <textarea id="tip" placeholder="Key points, STAR structure, or your personal notes…"></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="button" id="saveBtn">Save</button>
+          <button class="ghost" type="button" id="cancelBtn">Cancel</button>
+        </div>
       </div>
-      <div class="field">
-        <label for="q">Question</label>
-        <textarea id="q" placeholder="The interview question…"></textarea>
-      </div>
-      <div class="field">
-        <label for="tip">Focus notes / sample points (shown on back of card)</label>
-        <textarea id="tip" placeholder="Key points, STAR structure, or your personal notes…"></textarea>
-      </div>
-      <div class="form-actions">
-        <button class="primary" onclick="saveQuestion()">Save</button>
-        <button class="ghost" onclick="hideForm()">Cancel</button>
-      </div>
-    </div>
 
-    <div class="list-header">
-      <h2>Current questions</h2>
-      <span class="count" id="count">0 questions</span>
-    </div>
-    <div class="q-list" id="list"></div>
+      <div class="list-header">
+        <h2>Current questions</h2>
+        <span class="count" id="count">0 questions</span>
+      </div>
+      <div class="q-list" id="list"></div>
+    </section>
   </div>
 
+  <script src="admin-api.js?v=1"></script>
   <script>
-    const STORAGE_KEY = "paInterviewQuestions";
-
-    const DEFAULT_QUESTIONS = [
-      { cat: "Motivational", q: "Why do you want to become a Physician Assistant?", tip: "Go beyond “I want to help people.” Anchor your answer in a specific patient moment, mentor, or personal experience that showed you why the PA role fits you." },
-      { cat: "Motivational", q: "Why PA and not medicine (MD/DO) or a Nurse Practitioner?", tip: "Show you understand the differences in training, philosophy, and practice. Emphasize collaboration, flexibility, and the medical model without disparaging other professions." },
-      { cat: "Motivational", q: "Why do you want to attend our PA program specifically?", tip: "Name concrete elements: mission, curriculum structure, clinical sites, faculty, location, or community focus. Generic praise is easy to spot." },
-      { cat: "Motivational", q: "Tell me about yourself.", tip: "Keep it to ~90 seconds. Structure: present role → pivotal experience that led you toward PA → why this program / what you bring." },
-      { cat: "Motivational", q: "What does a PA do on a care team, and how do you see yourself working with physicians?", tip: "Demonstrate you understand supervised practice, shared decision-making, and the value of the collaborative model." },
-      { cat: "Behavioral", q: "Tell me about a time you worked effectively as part of a team.", tip: "Use STAR (Situation, Task, Action, Result). Highlight communication, role clarity, and how the team outcome improved because of your contribution." },
-      { cat: "Behavioral", q: "Describe a time you disagreed with someone on a team and how you handled it.", tip: "Focus on respectful communication, patient safety or shared goals, and the resolution. Avoid blaming the other person." },
-      { cat: "Behavioral", q: "Tell me about a mistake you made and what you did next.", tip: "Choose a real, non-catastrophic example. Own it, show what you learned, and how you changed your process afterward." },
-      { cat: "Behavioral", q: "Describe a time you faced a significant challenge or failure.", tip: "Programs look for resilience and self-awareness. Show the recovery and growth, not just the hardship." },
-      { cat: "Behavioral", q: "Tell me about a time your compassion made a difference for a patient.", tip: "Be specific about the patient’s situation and the concrete actions you took. End with the impact you observed." },
-      { cat: "Behavioral", q: "How do you handle stress, and what will you do when PA school gets hard?", tip: "Name habits you already use (exercise, scheduling, support network). Give one example where those habits helped you under pressure." },
-      { cat: "Behavioral", q: "Describe a difficult interaction with a patient or coworker.", tip: "Show emotional regulation, active listening, and a professional resolution. Avoid gossip or venting." },
-      { cat: "Behavioral", q: "Tell me about a time you had to adapt quickly to a change in plans.", tip: "Highlight flexibility and problem-solving under uncertainty—skills that transfer directly to clinical settings." },
-      { cat: "Ethical / Situational", q: "What would you do if you witnessed a colleague making a medical error?", tip: "Prioritize patient safety first, then address the colleague and appropriate reporting channels. Show you can act without drama or cover-up." },
-      { cat: "Ethical / Situational", q: "A patient refuses a treatment you believe is medically necessary. How do you respond?", tip: "Respect autonomy, explore their reasons, educate without coercion, involve the team/physician, and document. There is rarely one “correct” answer." },
-      { cat: "Ethical / Situational", q: "How would you handle a situation where patient confidentiality conflicts with safety concerns?", tip: "Walk through your reasoning out loud: identify the competing values, gather facts, consider who is affected, and state a defensible first step." },
-      { cat: "Ethical / Situational", q: "You overhear a classmate discussing a patient’s protected health information in a public area. What do you do?", tip: "Protect the patient immediately, then address the classmate privately and escalate if needed. Shows professionalism and integrity." },
-      { cat: "Profession", q: "What are some of the biggest challenges facing the PA profession today?", tip: "Possible angles: scope-of-practice variation by state, reimbursement, burnout, title change discussions, or workforce shortages. Stay informed and balanced." },
-      { cat: "Profession", q: "How have your patient-care or shadowing experiences prepared you for PA school?", tip: "Connect specific hours and settings to skills: history-taking, teamwork, seeing the PA role in action, or understanding social determinants of health." },
-      { cat: "Profession", q: "What qualities make an excellent Physician Assistant?", tip: "Pick 2–3 (e.g., clinical reasoning, empathy, clear communication, lifelong learning) and briefly illustrate each with an observation from your experience." },
-      { cat: "Profession", q: "How do you stay current with medical knowledge and healthcare trends?", tip: "Mention concrete habits: journals, podcasts, professional orgs (AAPA), CME plans, or following policy changes that affect PAs." },
-      { cat: "Personal", q: "What is your greatest strength? What is an area you are working to improve?", tip: "Strength: back it with an example. Weakness: choose something real but not core to patient safety, and show the steps you are already taking." },
-      { cat: "Personal", q: "Where do you see yourself in five to ten years as a PA?", tip: "Show commitment to the profession while remaining flexible. Mentorship, specialty interest, or serving a particular community are strong angles." },
-      { cat: "Personal", q: "How will you contribute to the diversity of our incoming class and to the PA profession?", tip: "Speak from your genuine background, experiences, or perspectives. Avoid tokenizing yourself or others." },
-      { cat: "Personal", q: "What does professionalism mean to you in a healthcare setting?", tip: "Cover reliability, respect, accountability, appearance/communication standards, and putting the patient first even when it’s inconvenient." },
-      { cat: "Behavioral", q: "How do you juggle multiple responsibilities?", tip: "Time blocking (calendar + to-do lists) and prioritization of what needs to get done first.\nCommunicating and delegating when needed." },
-      { cat: "Behavioral", q: "Tell me about a time things did not go your way.", tip: "In clinic, plans change constantly—patients change procedures, rashes are more complex than expected, paperwork lengthens visits and pushes the schedule.\nImportant to pivot and adjust. Most important is to prioritize the patient: if the schedule gets pushed slightly, it’s to give quality care." },
-      { cat: "Behavioral", q: "How do you deal with high-stress environments?", tip: "I thrive in high-stress environments. I become hyper-focused—it forces me to drown out the noise and concentrate on the tasks at hand." },
-      { cat: "Behavioral", q: "Tell me about a time you disagreed with a team decision.", tip: "I would first ask a clarifying question to understand why the team reached that decision. If I still disagree, I would voice my concerns in a way that gives insight into my thought process—respectfully and focused on the shared goal." },
-      { cat: "Behavioral", q: "Tell me about a time two members in your cohort had a disagreement. How would you handle it?", tip: "Best course is usually to mediate. Talk to both parties, understand each POV, then encourage them to speak with one another while helping each see the other’s perspective." },
-      { cat: "Behavioral", q: "Tell me about a conflict and how you resolved it.", tip: "Practice out loud with a real example. Use STAR. Focus on the resolution and what you learned." },
-      { cat: "Behavioral", q: "Tell me about negative feedback you received.", tip: "Choose real feedback, own it, and show the specific steps you took to improve. Demonstrates maturity and growth mindset." },
-      { cat: "Personal", q: "Define professionalism and give an example.", tip: "My definition of professionalism revolves around proper respect for the people around you. It means having good judgment, conducting yourself politely, and taking accountability." },
-      { cat: "Ethical / Situational", q: "Your preceptor shows you a procedural shortcut. What do you do?", tip: "Consider patient safety, whether the shortcut is within protocol/policy, and how you would respond respectfully while protecting the patient and your own integrity." },
-      { cat: "Ethical / Situational", q: "Tell me about a medical mistake or medication misunderstanding.", tip: "Own the situation, describe what you did immediately for the patient, how you communicated, and what system or personal change prevented recurrence." },
-      { cat: "Ethical / Situational", q: "What if you were the one who gave the wrong instructions?", tip: "Prioritize patient safety, correct the error as soon as possible, notify the appropriate team members, document, and reflect on prevention." },
-      { cat: "Personal", q: "How will you study in PA school?", tip: "Be specific about methods (spaced repetition, active recall, group vs solo, time blocking) and how you have already tested them successfully." },
-      { cat: "Personal", q: "Describe an experience with diversity in healthcare.", tip: "Share a concrete story. Show what you learned about different backgrounds, communication styles, or health beliefs and how it shapes the care you want to give." },
-      { cat: "Motivational", q: "What do you bring to the table over other applicants?", tip: "Be concrete and humble. Highlight unique experiences, skills, or perspectives without putting others down." },
-      { cat: "Motivational", q: "How have your diverse experiences prepared you to become a PA?", tip: "Connect specific experiences to the competencies PAs need: adaptability, cultural humility, teamwork, resilience, or patient advocacy." }
-    ];
+    const TOKEN_SESSION = "paAdminGithubToken";
+    const TOKEN_LOCAL = "paAdminGithubToken";
+    const KNOWN_CATS = ["Behavioral", "Ethical / Situational", "Personal", "Motivational", "Profession"];
 
     let questions = [];
+    let fileSha = null;
+    let savedSnapshot = "[]";
+    let currentToken = "";
+    let currentLogin = "";
+    let unpublishedBackup = null;
+    let statusTimer = 0;
+    let publishing = false;
 
-    function load() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) { questions = parsed; return; }
-        }
-      } catch (e) {}
-      questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
-      saveToStorage();
+    const loginScreen = document.getElementById("loginScreen");
+    const editor = document.getElementById("editor");
+    const loginError = document.getElementById("loginError");
+    const tokenInput = document.getElementById("tokenInput");
+    const rememberMe = document.getElementById("rememberMe");
+    const signInBtn = document.getElementById("signInBtn");
+    const signOutBtn = document.getElementById("signOutBtn");
+    const whoami = document.getElementById("whoami");
+
+    function isDirty() {
+      return JSON.stringify(questions) !== savedSnapshot;
     }
 
-    function saveToStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
-    }
-
-    function setStatus(msg, type) {
+    function setStatus(msg, type, sticky) {
       const el = document.getElementById("status");
-      el.textContent = msg;
+      el.textContent = msg || "";
       el.className = "status" + (type ? " " + type : "");
-      if (msg) setTimeout(() => { el.textContent = ""; el.className = "status"; }, 4000);
+      clearTimeout(statusTimer);
+      if (msg && !sticky) {
+        statusTimer = setTimeout(function () {
+          if (el.textContent === msg) {
+            el.textContent = "";
+            el.className = "status";
+          }
+        }, 5000);
+      }
     }
 
-    function normalizeQ(str) {
-      return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
+    function showLoginError(msg) {
+      loginError.textContent = msg || "";
+    }
+
+    function setLoginBusy(busy) {
+      signInBtn.disabled = busy;
+      signInBtn.textContent = busy ? "Checking token…" : "Sign in";
+      tokenInput.disabled = busy;
+    }
+
+    function readStoredToken() {
+      return sessionStorage.getItem(TOKEN_SESSION) || localStorage.getItem(TOKEN_LOCAL) || "";
+    }
+
+    function storeToken(token, remember) {
+      sessionStorage.setItem(TOKEN_SESSION, token);
+      if (remember) localStorage.setItem(TOKEN_LOCAL, token);
+      else localStorage.removeItem(TOKEN_LOCAL);
+    }
+
+    function clearToken() {
+      sessionStorage.removeItem(TOKEN_SESSION);
+      localStorage.removeItem(TOKEN_LOCAL);
+      currentToken = "";
+    }
+
+    function showLogin() {
+      editor.hidden = true;
+      loginScreen.hidden = false;
+      signOutBtn.hidden = true;
+      whoami.hidden = true;
+      whoami.textContent = "";
+    }
+
+    function showEditor(session) {
+      currentLogin = session.login;
+      questions = session.questions.map(function (item) { return Object.assign({}, item); });
+      fileSha = session.sha;
+      savedSnapshot = JSON.stringify(questions);
+      unpublishedBackup = null;
+      document.getElementById("restoreBtn").hidden = true;
+      whoami.textContent = "Signed in as @" + session.login;
+      whoami.hidden = false;
+      signOutBtn.hidden = false;
+      loginScreen.hidden = true;
+      editor.hidden = false;
+      hideForm();
+      render();
+      if (session.missing) {
+        setStatus("questions.json is not on main yet. Add questions and publish to create it.", "ok", true);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function categoryNames() {
+      const extras = [];
+      const known = new Set(KNOWN_CATS);
+      questions.forEach(function (item) {
+        if (item.cat && !known.has(item.cat) && extras.indexOf(item.cat) === -1) extras.push(item.cat);
+      });
+      extras.sort(function (a, b) { return a.localeCompare(b); });
+      return KNOWN_CATS.concat(extras);
+    }
+
+    function fillCategories() {
+      const list = document.getElementById("catList");
+      list.innerHTML = categoryNames().map(function (cat) {
+        return "<option value=\"" + escapeHtml(cat) + "\"></option>";
+      }).join("");
     }
 
     function render() {
       const list = document.getElementById("list");
-      document.getElementById("count").textContent = questions.length + " question" + (questions.length === 1 ? "" : "s");
-      if (questions.length === 0) {
-        list.innerHTML = '<div class="empty">No questions yet. Add one above.</div>';
+      const n = questions.length;
+      const dirty = isDirty();
+      document.getElementById("count").textContent =
+        n + " question" + (n === 1 ? "" : "s") + (dirty ? " · unpublished changes" : " · matches GitHub");
+      fillCategories();
+      if (n === 0) {
+        list.innerHTML = '<div class="empty">No questions yet. Add one above, then publish.</div>';
         return;
       }
-      list.innerHTML = questions.map((item, i) => `
-        <div class="q-item">
-          <div>
-            <span class="cat">${escapeHtml(item.cat)}</span>
-            <div class="question">${escapeHtml(item.q)}</div>
-            <div class="tip">${escapeHtml(item.tip || "")}</div>
-          </div>
-          <div class="q-actions">
-            <button onclick="editQuestion(${i})">Edit</button>
-            <button class="danger" onclick="deleteQuestion(${i})">Delete</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      list.innerHTML = questions.map(function (item, i) {
+        return (
+          '<div class="q-item">' +
+            "<div>" +
+              '<span class="cat">' + escapeHtml(item.cat) + "</span>" +
+              '<div class="question">' + escapeHtml(item.q) + "</div>" +
+              '<div class="tip">' + escapeHtml(item.tip || "") + "</div>" +
+            "</div>" +
+            '<div class="q-actions">' +
+              '<button type="button" data-edit="' + i + '">Edit</button>' +
+              '<button type="button" class="danger" data-delete="' + i + '">Delete</button>' +
+            "</div>" +
+          "</div>"
+        );
+      }).join("");
     }
 
     function showAddForm() {
@@ -266,107 +366,168 @@
       document.getElementById("cat").value = "Behavioral";
       document.getElementById("q").value = "";
       document.getElementById("tip").value = "";
-      document.getElementById("formCard").style.display = "block";
+      document.getElementById("formCard").hidden = false;
       document.getElementById("q").focus();
     }
 
     function hideForm() {
-      document.getElementById("formCard").style.display = "none";
+      document.getElementById("formCard").hidden = true;
     }
 
     function editQuestion(i) {
       const item = questions[i];
       document.getElementById("formTitle").textContent = "Edit question";
-      document.getElementById("editIndex").value = i;
+      document.getElementById("editIndex").value = String(i);
       document.getElementById("cat").value = item.cat;
       document.getElementById("q").value = item.q;
       document.getElementById("tip").value = item.tip || "";
-      document.getElementById("formCard").style.display = "block";
+      document.getElementById("formCard").hidden = false;
       document.getElementById("q").focus();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function saveQuestion() {
-      const cat = document.getElementById("cat").value.trim();
+      const cat = document.getElementById("cat").value.trim() || "Behavioral";
       const q = document.getElementById("q").value.trim();
       const tip = document.getElementById("tip").value.trim();
       const idx = parseInt(document.getElementById("editIndex").value, 10);
       if (!q) { setStatus("Question text is required.", "err"); return; }
-      const item = { cat, q, tip };
+      const item = { cat: cat, q: q, tip: tip };
       if (idx >= 0 && idx < questions.length) {
         questions[idx] = item;
-        setStatus("Question updated.", "ok");
+        setStatus("Question updated in this editor. Publish to GitHub to share it.", "ok");
       } else {
         questions.push(item);
-        setStatus("Question added.", "ok");
+        setStatus("Question added in this editor. Publish to GitHub to share it.", "ok");
       }
-      saveToStorage();
       hideForm();
       render();
     }
 
     function deleteQuestion(i) {
-      if (!confirm("Delete this question?")) return;
+      if (!confirm("Delete this question? It stays deleted for everyone only after you publish.")) return;
       questions.splice(i, 1);
-      saveToStorage();
-      setStatus("Question deleted.", "ok");
+      setStatus("Question removed in this editor. Publish to GitHub to share it.", "ok");
       render();
     }
 
-    function resetDefaults() {
-      if (!confirm("Replace the entire bank with the original default questions? Your edits will be lost.")) return;
-      questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
-      saveToStorage();
-      setStatus("Reset to defaults.", "ok");
-      hideForm();
+    async function publish() {
+      if (publishing) return;
+      if (!isDirty()) {
+        setStatus("No unpublished changes.");
+        return;
+      }
+      if (questions.length === 0 && !confirm("Publish an empty question bank? The public page will have no questions.")) return;
+      publishing = true;
+      document.getElementById("publishBtn").disabled = true;
+      setStatus("Publishing questions.json to main…");
+      try {
+        questions = AdminApi.cleanBank(questions);
+        const result = await AdminApi.publishBank(currentToken, questions, fileSha);
+        fileSha = result.sha;
+        savedSnapshot = JSON.stringify(questions);
+        unpublishedBackup = null;
+        document.getElementById("restoreBtn").hidden = true;
+        render();
+        setStatus("Published " + questions.length + " questions to questions.json on main. They will be live for everyone in about a minute, once GitHub Pages redeploys.", "ok", true);
+      } catch (err) {
+        if (err.code === "conflict") {
+          unpublishedBackup = questions.map(function (item) { return Object.assign({}, item); });
+          try {
+            const latest = await AdminApi.loadBank(currentToken);
+            questions = latest.questions;
+            fileSha = latest.sha;
+            savedSnapshot = JSON.stringify(questions);
+            hideForm();
+            render();
+            document.getElementById("restoreBtn").hidden = false;
+            setStatus("Could not publish because questions.json changed on GitHub since you loaded it. Reloaded the latest version. Your unpublished edits were not written. Choose “Restore unpublished edits” to put them back, then publish again.", "err", true);
+          } catch (loadErr) {
+            setStatus("Publish conflicted, and reloading questions.json failed. " + loadErr.message, "err", true);
+          }
+        } else if (err.code === "auth") {
+          clearToken();
+          showLogin();
+          showLoginError(err.message);
+        } else {
+          setStatus(err.message || "Publish failed.", "err", true);
+        }
+      } finally {
+        publishing = false;
+        document.getElementById("publishBtn").disabled = false;
+      }
+    }
+
+    function restoreUnpublished() {
+      if (!unpublishedBackup) return;
+      questions = unpublishedBackup.map(function (item) { return Object.assign({}, item); });
       render();
+      setStatus("Restored your unpublished edits. Review them, then publish again. Publishing will replace the version just loaded from GitHub.", "ok", true);
+    }
+
+    async function discardUnsaved() {
+      if (!isDirty()) { setStatus("No unpublished changes."); return; }
+      if (!confirm("Discard unpublished changes and reload questions.json from GitHub?")) return;
+      try {
+        const latest = await AdminApi.loadBank(currentToken);
+        questions = latest.questions;
+        fileSha = latest.sha;
+        savedSnapshot = JSON.stringify(questions);
+        unpublishedBackup = null;
+        document.getElementById("restoreBtn").hidden = true;
+        hideForm();
+        render();
+        setStatus("Reloaded the latest questions.json. Unpublished changes were discarded.", "ok");
+      } catch (err) {
+        if (err.code === "auth") {
+          clearToken();
+          showLogin();
+          showLoginError(err.message);
+          return;
+        }
+        questions = JSON.parse(savedSnapshot);
+        render();
+        setStatus("Couldn’t reload from GitHub (" + err.message + "). Restored the last version opened in this session.", "err", true);
+      }
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(questions, null, 2)], { type: "application/json" });
+      const blob = new Blob([AdminApi.serializeBank(questions)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = "pa-interview-questions.json";
       a.click();
       URL.revokeObjectURL(url);
-      setStatus("Exported.", "ok");
+      setStatus("Exported the questions currently open in the editor.", "ok");
     }
 
     function importJSON(event) {
       const file = event.target.files[0];
+      event.target.value = "";
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = function (e) {
         try {
           const data = JSON.parse(e.target.result);
           if (!Array.isArray(data)) throw new Error("Not an array");
           const cleaned = data
-            .filter(item => item && typeof item.q === "string" && item.q.trim())
-            .map(item => ({
-              cat: item.cat || "Behavioral",
-              q: String(item.q).trim(),
-              tip: item.tip != null ? String(item.tip) : ""
-            }));
+            .map(function (item) { return AdminApi.cleanQuestion(item); })
+            .filter(Boolean);
           if (cleaned.length === 0) throw new Error("No valid questions found");
-
-          // Merge: add only non-duplicates (compare normalized question text)
-          const existing = new Set(questions.map(q => normalizeQ(q.q)));
+          const existing = new Set(questions.map(function (item) { return AdminApi.normalizeQuestionText(item.q); }));
           let added = 0;
           let skipped = 0;
-          cleaned.forEach(item => {
-            const key = normalizeQ(item.q);
-            if (existing.has(key)) {
-              skipped++;
-            } else {
+          cleaned.forEach(function (item) {
+            const key = AdminApi.normalizeQuestionText(item.q);
+            if (existing.has(key)) skipped++;
+            else {
               questions.push(item);
               existing.add(key);
               added++;
             }
           });
-
-          saveToStorage();
-          setStatus(`Import complete: ${added} added, ${skipped} duplicate${skipped === 1 ? "" : "s"} skipped.`, "ok");
+          setStatus("Import complete: " + added + " added, " + skipped + " duplicate" + (skipped === 1 ? "" : "s") + " skipped. Publish to GitHub to share them.", "ok", true);
           hideForm();
           render();
         } catch (err) {
@@ -374,11 +535,87 @@
         }
       };
       reader.readAsText(file);
-      event.target.value = "";
     }
 
-    load();
-    render();
+    async function signIn(token, remember) {
+      if (!window.AdminApi) {
+        showLoginError("Couldn’t load admin-api.js. Open this page from the site root so that file is available.");
+        return;
+      }
+      setLoginBusy(true);
+      showLoginError("");
+      try {
+        const session = await AdminApi.verifyAndLoad(token);
+        const stored = AdminApi.normalizeToken(token);
+        currentToken = stored;
+        storeToken(stored, remember);
+        showEditor(session);
+      } catch (err) {
+        showLoginError(err.message || "Sign-in failed.");
+        if (err.code === "auth" || err.code === "forbidden" || err.code === "notfound" || err.code === "nopush") {
+          clearToken();
+        }
+      } finally {
+        setLoginBusy(false);
+      }
+    }
+
+    function signOut() {
+      if (isDirty() && !confirm("Sign out? Unpublished changes in this editor will be lost.")) return;
+      clearToken();
+      questions = [];
+      fileSha = null;
+      savedSnapshot = "[]";
+      unpublishedBackup = null;
+      tokenInput.value = "";
+      rememberMe.checked = false;
+      showLogin();
+      showLoginError("");
+      setStatus("");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      signIn(tokenInput.value, rememberMe.checked);
+    });
+    document.getElementById("showToken").addEventListener("change", function (e) {
+      tokenInput.type = e.target.checked ? "text" : "password";
+    });
+    signOutBtn.addEventListener("click", signOut);
+    document.getElementById("addBtn").addEventListener("click", showAddForm);
+    document.getElementById("saveBtn").addEventListener("click", saveQuestion);
+    document.getElementById("cancelBtn").addEventListener("click", hideForm);
+    document.getElementById("publishBtn").addEventListener("click", publish);
+    document.getElementById("exportBtn").addEventListener("click", exportJSON);
+    document.getElementById("importBtn").addEventListener("click", function () {
+      document.getElementById("importFile").click();
+    });
+    document.getElementById("importFile").addEventListener("change", importJSON);
+    document.getElementById("discardBtn").addEventListener("click", discardUnsaved);
+    document.getElementById("restoreBtn").addEventListener("click", restoreUnpublished);
+    document.getElementById("list").addEventListener("click", function (e) {
+      const edit = e.target.closest("[data-edit]");
+      const del = e.target.closest("[data-delete]");
+      if (edit) editQuestion(Number(edit.dataset.edit));
+      else if (del) deleteQuestion(Number(del.dataset.delete));
+    });
+    window.addEventListener("beforeunload", function (e) {
+      if (currentToken && isDirty()) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    if (!window.AdminApi) {
+      showLoginError("Couldn’t load admin-api.js. Open this page from the site root so that file is available.");
+    } else {
+      const existing = readStoredToken();
+      if (existing) {
+        tokenInput.value = existing;
+        rememberMe.checked = localStorage.getItem(TOKEN_LOCAL) === existing;
+        signIn(existing, rememberMe.checked);
+      }
+    }
   </script>
 </body>
 </html>

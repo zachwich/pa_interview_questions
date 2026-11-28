@@ -3,5 +3,315 @@
     "cat": "Motivational",
     "q": "Why do you want to become a Physician Assistant?",
     "tip": "Go beyond “I want to help people.” Anchor your answer in a specific patient moment, mentor, or personal experience that showed you why the PA role fits you."
+  },
+  {
+    "cat": "Motivational",
+    "q": "Why PA and not medicine (MD/DO) or a Nurse Practitioner?",
+    "tip": "Show you understand the differences in training, philosophy, and practice. Emphasize collaboration, flexibility, and the medical model without disparaging other professions."
+  },
+  {
+    "cat": "Motivational",
+    "q": "Why do you want to attend our PA program specifically?",
+    "tip": "Name concrete elements: mission, curriculum structure, clinical sites, faculty, location, or community focus. Generic praise is easy to spot."
+  },
+  {
+    "cat": "Motivational",
+    "q": "Tell me about yourself.",
+    "tip": "Keep it to ~90 seconds. Structure: present role → pivotal experience that led you toward PA → why this program / what you bring."
+  },
+  {
+    "cat": "Motivational",
+    "q": "What does a PA do on a care team, and how do you see yourself working with physicians?",
+    "tip": "Demonstrate you understand supervised practice, shared decision-making, and the value of the collaborative model."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you worked effectively as part of a team.",
+    "tip": "Use STAR (Situation, Task, Action, Result). Highlight communication, role clarity, and how the team outcome improved because of your contribution."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Describe a time you disagreed with someone on a team and how you handled it.",
+    "tip": "Focus on respectful communication, patient safety or shared goals, and the resolution. Avoid blaming the other person."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a mistake you made and what you did next.",
+    "tip": "Choose a real, non-catastrophic example. Own it, show what you learned, and how you changed your process afterward."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Describe a time you faced a significant challenge or failure.",
+    "tip": "Programs look for resilience and self-awareness. Show the recovery and growth, not just the hardship."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time your compassion made a difference for a patient.",
+    "tip": "Be specific about the patient’s situation and the concrete actions you took. End with the impact you observed."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "How do you handle stress, and what will you do when PA school gets hard?",
+    "tip": "Name habits you already use (exercise, scheduling, support network). Give one example where those habits helped you under pressure."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Describe a difficult interaction with a patient or coworker.",
+    "tip": "Show emotional regulation, active listening, and a professional resolution. Avoid gossip or venting."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you had to adapt quickly to a change in plans.",
+    "tip": "Highlight flexibility and problem-solving under uncertainty—skills that transfer directly to clinical settings."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "What would you do if you witnessed a colleague making a medical error?",
+    "tip": "Prioritize patient safety first, then address the colleague and appropriate reporting channels. Show you can act without drama or cover-up."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "A patient refuses a treatment you believe is medically necessary. How do you respond?",
+    "tip": "Respect autonomy, explore their reasons, educate without coercion, involve the team/physician, and document. There is rarely one “correct” answer."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "How would you handle a situation where patient confidentiality conflicts with safety concerns?",
+    "tip": "Walk through your reasoning out loud: identify the competing values, gather facts, consider who is affected, and state a defensible first step."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "You overhear a classmate discussing a patient’s protected health information in a public area. What do you do?",
+    "tip": "Protect the patient immediately, then address the classmate privately and escalate if needed. Shows professionalism and integrity."
+  },
+  {
+    "cat": "Profession",
+    "q": "What are some of the biggest challenges facing the PA profession today?",
+    "tip": "Possible angles: scope-of-practice variation by state, reimbursement, burnout, title change discussions, or workforce shortages. Stay informed and balanced."
+  },
+  {
+    "cat": "Profession",
+    "q": "How have your patient-care or shadowing experiences prepared you for PA school?",
+    "tip": "Connect specific hours and settings to skills: history-taking, teamwork, seeing the PA role in action, or understanding social determinants of health."
+  },
+  {
+    "cat": "Profession",
+    "q": "What qualities make an excellent Physician Assistant?",
+    "tip": "Pick 2–3 (e.g., clinical reasoning, empathy, clear communication, lifelong learning) and briefly illustrate each with an observation from your experience."
+  },
+  {
+    "cat": "Profession",
+    "q": "How do you stay current with medical knowledge and healthcare trends?",
+    "tip": "Mention concrete habits: journals, podcasts, professional orgs (AAPA), CME plans, or following policy changes that affect PAs."
+  },
+  {
+    "cat": "Personal",
+    "q": "What is your greatest strength? What is an area you are working to improve?",
+    "tip": "Strength: back it with an example. Weakness: choose something real but not core to patient safety, and show the steps you are already taking."
+  },
+  {
+    "cat": "Personal",
+    "q": "Where do you see yourself in five to ten years as a PA?",
+    "tip": "Show commitment to the profession while remaining flexible. Mentorship, specialty interest, or serving a particular community are strong angles."
+  },
+  {
+    "cat": "Personal",
+    "q": "How will you contribute to the diversity of our incoming class and to the PA profession?",
+    "tip": "Speak from your genuine background, experiences, or perspectives. Avoid tokenizing yourself or others."
+  },
+  {
+    "cat": "Personal",
+    "q": "What does professionalism mean to you in a healthcare setting?",
+    "tip": "Cover reliability, respect, accountability, appearance/communication standards, and putting the patient first even when it’s inconvenient."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "How do you juggle multiple responsibilities?",
+    "tip": "Time blocking (calendar + to-do lists) and prioritization of what needs to get done first.\nCommunicating and delegating when needed."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time things did not go your way.",
+    "tip": "In clinic, plans change constantly—patients change procedures, rashes are more complex than expected, paperwork lengthens visits and pushes the schedule.\nImportant to pivot and adjust. Most important is to prioritize the patient: if the schedule gets pushed slightly, it’s to give quality care."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "How do you deal with high-stress environments?",
+    "tip": "I thrive in high-stress environments. I become hyper-focused—it forces me to drown out the noise and concentrate on the tasks at hand."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you disagreed with a team decision.",
+    "tip": "I would first ask a clarifying question to understand why the team reached that decision. If I still disagree, I would voice my concerns in a way that gives insight into my thought process—respectfully and focused on the shared goal."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time two members in your cohort had a disagreement. How would you handle it?",
+    "tip": "Best course is usually to mediate. Talk to both parties, understand each POV, then encourage them to speak with one another while helping each see the other’s perspective."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a conflict and how you resolved it.",
+    "tip": "Practice out loud with a real example. Use STAR. Focus on the resolution and what you learned."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about negative feedback you received.",
+    "tip": "Choose real feedback, own it, and show the specific steps you took to improve. Demonstrates maturity and growth mindset."
+  },
+  {
+    "cat": "Personal",
+    "q": "Define professionalism and give an example.",
+    "tip": "My definition of professionalism revolves around proper respect for the people around you. It means having good judgment, conducting yourself politely, and taking accountability."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "Your preceptor shows you a procedural shortcut. What do you do?",
+    "tip": "Consider patient safety, whether the shortcut is within protocol/policy, and how you would respond respectfully while protecting the patient and your own integrity."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "Tell me about a medical mistake or medication misunderstanding.",
+    "tip": "Own the situation, describe what you did immediately for the patient, how you communicated, and what system or personal change prevented recurrence."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "What if you were the one who gave the wrong instructions?",
+    "tip": "Prioritize patient safety, correct the error as soon as possible, notify the appropriate team members, document, and reflect on prevention."
+  },
+  {
+    "cat": "Personal",
+    "q": "How will you study in PA school?",
+    "tip": "Be specific about methods (spaced repetition, active recall, group vs solo, time blocking) and how you have already tested them successfully."
+  },
+  {
+    "cat": "Personal",
+    "q": "Describe an experience with diversity in healthcare.",
+    "tip": "Share a concrete story. Show what you learned about different backgrounds, communication styles, or health beliefs and how it shapes the care you want to give."
+  },
+  {
+    "cat": "Motivational",
+    "q": "What do you bring to the table over other applicants?",
+    "tip": "Be concrete and humble. Highlight unique experiences, skills, or perspectives without putting others down."
+  },
+  {
+    "cat": "Motivational",
+    "q": "How have your diverse experiences prepared you to become a PA?",
+    "tip": "Connect specific experiences to the competencies PAs need: adaptability, cultural humility, teamwork, resilience, or patient advocacy."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time things did not go your way in a clinical or work setting.",
+    "tip": "Describe a real clinic moment where the plan changed (patient procedure switched, more complex presentation, schedule slipped). Show that you pivoted, stayed calm, and put the patient’s quality of care first even if the schedule was delayed."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "How do you juggle multiple responsibilities when everything feels urgent?",
+    "tip": "Talk about time-blocking, written to-do lists/calendar, and clear prioritization. Mention when you communicate early and when you appropriately delegate so nothing critical falls through."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Two members of your cohort are in a heated disagreement. What do you do?",
+    "tip": "Mediate: speak with each person separately to understand their points of view, then encourage them to talk directly. Help each see the other’s perspective while staying neutral and focused on the shared goal."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a conflict you were involved in and how you resolved it.",
+    "tip": "Use STAR. Focus most of the answer on what you did to de-escalate, the compromise or solution, and what you learned about communication or teamwork."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about negative feedback you received and how you responded.",
+    "tip": "Pick real feedback. Own it without defensiveness, describe the specific changes you made, and show the improved result. Demonstrates maturity and a growth mindset."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Describe a time you had to adapt quickly when a plan changed at the last minute.",
+    "tip": "Highlight flexibility and calm problem-solving. Show that you re-prioritized, communicated the change, and still delivered safe care or completed the essential task."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you worked with a difficult patient or family member.",
+    "tip": "Show emotional regulation, active listening, and setting clear but respectful boundaries. End with how the interaction improved or what you learned about communication."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you made a mistake and what you did next.",
+    "tip": "Choose a real but non-catastrophic error. Own it immediately, describe the steps you took to protect the patient or correct the issue, who you told, and the system or personal change that prevented recurrence."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "Your preceptor shows you a procedural shortcut that is faster but not the standard way. What do you do?",
+    "tip": "Prioritize patient safety and official protocol. Ask clarifying questions about why they do it that way. If it conflicts with policy or safety, politely decline to perform the shortcut and, if needed, discuss it privately or with the appropriate supervisor later. Never compromise the patient to please a preceptor."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "You realize you (or a teammate) gave a patient the wrong instructions or information. What do you do?",
+    "tip": "Act immediately: correct the information with the patient as soon as possible, notify the supervising provider, document the event, and reflect on how to prevent it next time. Transparency and patient safety come first."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "You witness a colleague or classmate making a medical error or cutting a corner that could harm a patient. What do you do?",
+    "tip": "Protect the patient first. Address the colleague privately and professionally if safe to do so, then escalate through the proper chain if the issue is not corrected. Document appropriately. Avoid gossip or public confrontation."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "A patient refuses a treatment or test you and the team believe is medically necessary. How do you respond?",
+    "tip": "Respect autonomy. Explore their reasons without judgment, provide clear education, involve the supervising physician, and document thoroughly. The goal is informed decision-making, not coercion."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "A family member asks you not to tell the patient a serious diagnosis because “it will kill them faster.” What do you do?",
+    "tip": "Acknowledge the family’s fear, explain the importance of patient autonomy and informed consent, involve the attending, and work toward an honest but compassionate conversation with the patient. Do not make unilateral promises to withhold information."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "You overhear classmates discussing a patient’s private health information in a public area (hallway, cafeteria, elevator). What do you do?",
+    "tip": "Interrupt politely to stop the conversation immediately, remind them of confidentiality, and if needed report the breach through the proper channel. Protect the patient first, then address the professionalism issue."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "A patient confides something important to you but asks you not to tell the physician. Their condition appears to be worsening. How do you handle it?",
+    "tip": "Explain the limits of confidentiality when safety is involved. Encourage the patient to share with the physician; if they refuse and risk is significant, inform the patient you must share the information for their safety, then notify the supervising provider."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "You are asked to perform a task or procedure that is outside your current scope or training level. What do you do?",
+    "tip": "Politely decline, explain that you have not been trained or authorized for that task, and ask to observe or for appropriate supervision. Knowing and respecting your limits is a core professional skill."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "During a busy clinic day the schedule is running far behind and a patient is becoming upset. How do you handle the situation?",
+    "tip": "Acknowledge the wait and the patient’s frustration, give an honest time estimate if possible, offer what comfort you can, and prioritize clinical urgency over the clock while keeping the team informed."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Describe a time you had to deliver difficult or disappointing news (to a patient, coworker, or supervisor).",
+    "tip": "Show preparation, clear and compassionate language, space for questions/emotions, and appropriate follow-up. Focus on honesty + empathy rather than avoiding the conversation."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you advocated for a patient.",
+    "tip": "Describe the barrier the patient faced, the specific actions you took (speaking up, coordinating, educating), and the outcome. Demonstrates that you put the patient at the center."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you received criticism in front of others. How did you respond?",
+    "tip": "Stay calm and professional in the moment, seek clarification privately later if needed, and show what you changed. Avoid defensiveness or blaming the setting."
+  },
+  {
+    "cat": "Personal",
+    "q": "Define professionalism and give a concrete example from your experience.",
+    "tip": "Professionalism = respect for everyone involved, good judgment, polite conduct, and taking accountability. Give a short real example where you demonstrated one of those under pressure."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "How do you prioritize when you have several patients or tasks that all seem important?",
+    "tip": "Use acuity/urgency first, then time-sensitivity and impact. Communicate with the team so everyone knows the plan, and reassess as new information arrives."
+  },
+  {
+    "cat": "Ethical / Situational",
+    "q": "What would you do if you strongly disagreed with a treatment plan your preceptor or attending proposed?",
+    "tip": "Ask thoughtful clarifying questions first. If concerns remain, express them privately and respectfully with your reasoning. Accept the final decision once it is made (unless it is clearly unsafe), and document as required."
   }
 ]
