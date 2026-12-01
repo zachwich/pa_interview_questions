@@ -55,6 +55,16 @@
     "tip": "Show ambition that fits the company's path: growing your skills, taking on more responsibility, and adding value in this field."
   },
   {
+    "cat": "Motivation",
+    "q": "What motivates you at work?",
+    "tip": "Name one or two real drivers, such as solving hard problems, helping customers, or building something, and give a short example of when those showed up."
+  },
+  {
+    "cat": "Motivation",
+    "q": "What kind of problems do you most enjoy solving?",
+    "tip": "Name a type of problem, not a job title, and give a short example. Then tie it to the work this role actually does."
+  },
+  {
     "cat": "Logistics",
     "q": "When would you be available to start if we moved forward?",
     "tip": "Give a real date or a notice period, plus any trip or project that would delay you. If you can start sooner with a conversation, say so. Do not invent a date you cannot keep."
@@ -118,6 +128,71 @@
     "cat": "Role Fit",
     "q": "What are your biggest strengths and weaknesses?",
     "tip": "Back each strength with a quick example. For the weakness, choose a real one that won't sink you for this job, and explain what you're doing to improve it."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "How would your coworkers or manager describe you?",
+    "tip": "Pick two or three traits you have actually heard, and back each with a brief example. Ask a trusted colleague ahead of time if you are not sure."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "What do you look for in a manager?",
+    "tip": "Be specific about how you work best, such as clarity, autonomy, regular check-ins, or advocacy, and give an example of a manager who brought that out."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "What would you want to accomplish in your first 90 days if you joined?",
+    "tip": "Start with learning the team and the tools, then name one or two early contributions. Show you would listen first and still have a plan."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "How do you decide when to ask for help versus working through a problem on your own?",
+    "tip": "Give a rule of thumb, such as a time box, risk to others, or a blocker, and one example of each: a time you asked, and a time you figured it out yourself."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "How do you define success in a role like this?",
+    "tip": "Talk about outcomes for the team or the customer, not just personal titles. If you can, tie it to what this posting says success looks like."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about your leadership experience.",
+    "tip": "You do not need a formal title. Pick one example where you set direction, brought people along, and can point to a result."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you took initiative without being asked.",
+    "tip": "Choose a problem you noticed and acted on without being asked. Cover what you did, who you looped in, and the outcome."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you had to deliver work under a tight deadline.",
+    "tip": "Explain the deadline, how you scoped the work, what you cut or deferred, and whether you hit it. Mention who you kept informed along the way."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you improved a process or found a better way to get something done.",
+    "tip": "Describe the old way, what it was costing in time or quality, the change you made, and a concrete result such as time saved or fewer errors."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you disagreed with your manager and how you handled it.",
+    "tip": "Stay respectful and specific. Share your reasoning, listen to theirs, and say what you did once a decision was made, even if it was not your preference."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you had to persuade someone or change their mind.",
+    "tip": "Focus on how you understood their concerns, what evidence or framing you used, and whether they actually came along. A partial win is fine if you are honest about it."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you had to make a decision with incomplete information.",
+    "tip": "Say what you knew, what you did not, how you decided anyway, and how you checked the result or adjusted later."
+  },
+  {
+    "cat": "Behavioral",
+    "q": "Tell me about a time you mentored someone or helped a colleague improve at their work.",
+    "tip": "Be specific about what they were struggling with, how you helped, and what changed for them. Keep the story about their growth, not about how good you looked."
   },
   {
     "cat": "Closing Questions",
