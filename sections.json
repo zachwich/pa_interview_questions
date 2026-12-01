@@ -1,0 +1,14 @@
+[
+  {
+    "id": "pa",
+    "title": "PA Interviews",
+    "description": "Practice physician assistant school interview questions: motivation, behavioral stories, ethics, and the profession.",
+    "file": "questions/pa.json"
+  },
+  {
+    "id": "phone-screen",
+    "title": "General Phone Screening",
+    "description": "Practice a first-round phone screen: your background, why this role, logistics, how you would fit, and how you close the call.",
+    "file": "questions/phone-screen.json"
+  }
+]

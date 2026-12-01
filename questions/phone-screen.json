@@ -1,0 +1,127 @@
+[
+  {
+    "cat": "Background",
+    "q": "Walk me through your background and how you got to the work you do now.",
+    "tip": "Keep it to about 90 seconds. Use a simple arc: where you started, the turn that shaped your work, and what you do now. End on the kind of role you want next so the rest of the call has a thread to follow."
+  },
+  {
+    "cat": "Background",
+    "q": "Tell me about the role you are in today and what a typical week looks like.",
+    "tip": "Name your title, who you work with, and two or three concrete responsibilities. Mention the outcome you are accountable for, not only the tasks. Skip a day-by-day diary."
+  },
+  {
+    "cat": "Background",
+    "q": "What accomplishment from the last year are you most proud of?",
+    "tip": "Pick one result you can measure or describe clearly. Cover your role, what you did, and why it mattered to the team or the customer. Leave room for a follow-up question."
+  },
+  {
+    "cat": "Background",
+    "q": "What is prompting you to look at new opportunities right now?",
+    "tip": "Be honest and forward-looking. Talk about what you want to do more of, not a list of complaints about your current job. If you were laid off or a contract ended, say that plainly and move to what you are looking for."
+  },
+  {
+    "cat": "Background",
+    "q": "Tell me about a project where you had to work with people outside your immediate team.",
+    "tip": "Show how you found the right people, agreed on the goal, and kept them updated. Mention one friction point and how you handled it. End with the result."
+  },
+  {
+    "cat": "Motivation",
+    "q": "Why did this role catch your attention?",
+    "tip": "Point to two specifics from the posting or the conversation: the problem, the users, or the skills they want. Connect each one to something you have already done. Avoid “I have always wanted to work here” with nothing behind it."
+  },
+  {
+    "cat": "Motivation",
+    "q": "What do you know about us, and why does that matter to you?",
+    "tip": "Show you did a little homework: product, customers, recent news, or how the team describes the work. Tie it to a reason you would do well there. One or two facts beat a company history."
+  },
+  {
+    "cat": "Motivation",
+    "q": "What are you hoping your next role will give you that your current one does not?",
+    "tip": "Name a stretch you want: scope, a skill, a kind of customer, or more ownership. Make sure it matches what this job actually offers. Do not frame it as escaping people."
+  },
+  {
+    "cat": "Motivation",
+    "q": "Which parts of your experience do you most want to keep using?",
+    "tip": "Choose skills that appear in the job. Give a short example of each. This helps the interviewer picture you in the seat instead of hearing a generic strengths list."
+  },
+  {
+    "cat": "Motivation",
+    "q": "How does this opportunity fit the direction you want your career to go?",
+    "tip": "Share a two- to three-year direction, not a rigid title ladder. Explain how this role is a sensible step. Sound committed and still flexible if the team’s needs shift."
+  },
+  {
+    "cat": "Logistics",
+    "q": "When would you be available to start if we moved forward?",
+    "tip": "Give a real date or a notice period, plus any trip or project that would delay you. If you can start sooner with a conversation, say so. Do not invent a date you cannot keep."
+  },
+  {
+    "cat": "Logistics",
+    "q": "What notice would you need to give, and how flexible is that?",
+    "tip": "State the notice in your contract or the amount you would want to give. Mention whether a shorter handoff is possible. Offering a clean transition reads as professional."
+  },
+  {
+    "cat": "Logistics",
+    "q": "What compensation range are you targeting, and how did you arrive at it?",
+    "tip": "Give a range based on the market, your level, and the whole package, not a single number you cannot explain. Say you are open to the mix of base, bonus, and benefits. Ask what range they have budgeted if they press for one figure."
+  },
+  {
+    "cat": "Logistics",
+    "q": "Does the location and schedule for this role work for you, including any on-site or hybrid expectations?",
+    "tip": "Answer the actual arrangement: on-site days, time zone, or travel. If something does not work, say what would. Vague “I’m flexible” answers cause problems later."
+  },
+  {
+    "cat": "Logistics",
+    "q": "Where are you in your search, and what timeline should we keep in mind?",
+    "tip": "You can say you are talking with other teams without naming them. Share any deadline that is real. Ask about their next step and when you should expect to hear back."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "Which responsibilities in this role feel most familiar, and which would be new?",
+    "tip": "Be specific and balanced. Familiar work shows you can contribute quickly. A new area shows you know the gap and how you would learn it. Do not claim the whole job is identical to your last one."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "Tell me about a time you had to prioritize several urgent requests.",
+    "tip": "Explain how you decided what went first: impact, deadline, or who was blocked. Say who you told. End with what shipped and what you postponed on purpose."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "Describe a time you had to get up to speed on something unfamiliar quickly.",
+    "tip": "Name what you did not know, the first people or materials you used, and how soon you were useful. A small mistake you caught yourself is fine if you also say what you changed."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "How do you like to receive direction and feedback?",
+    "tip": "Describe a rhythm that is easy to work with: a clear goal, room to ask questions, and feedback while there is still time to use it. Give one example of feedback you acted on."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "Tell me about a time you disagreed with a teammate and how you handled it.",
+    "tip": "Stay with the work, not the personality. Say what you were each optimizing for, how you made the disagreement visible, and what you agreed to do. Avoid a story where you were the only reasonable person."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "What kind of team and pace help you do your best work?",
+    "tip": "Describe collaboration, autonomy, and pace with a real example. Then check it against this team: ask how they actually work if you are unsure. Fit is a two-way question."
+  },
+  {
+    "cat": "Closing Questions",
+    "q": "What questions do you have for me about the role or the team?",
+    "tip": "Always have two or three. Good topics: what success looks like in the first six months, how the team spends its week, and why the role is open. Skip questions you could have answered from the posting."
+  },
+  {
+    "cat": "Closing Questions",
+    "q": "Is there anything we did not cover that you want me to know?",
+    "tip": "Use this for one relevant point that did not come up: a project, a skill, or a constraint they should plan around. Keep it short. Do not restart your whole background."
+  },
+  {
+    "cat": "Closing Questions",
+    "q": "What would you want to learn in a next conversation before deciding this is a fit?",
+    "tip": "Name one or two real unknowns: the day-to-day problems, who you would work with, or how decisions get made. It shows you are evaluating them too, and it gives the interviewer an easy next step."
+  },
+  {
+    "cat": "Closing Questions",
+    "q": "How do you prefer we follow up, and what timing should we expect?",
+    "tip": "Confirm the best email or phone number, thank them, and ask when they expect to decide on a next step. Offer to send anything they mentioned, such as a sample or a date you can start."
+  }
+]
