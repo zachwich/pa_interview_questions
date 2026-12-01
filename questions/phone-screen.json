@@ -50,6 +50,11 @@
     "tip": "Share a two- to three-year direction, not a rigid title ladder. Explain how this role is a sensible step. Sound committed and still flexible if the team’s needs shift."
   },
   {
+    "cat": "Motivation",
+    "q": "Where do you see yourself in three to five years?",
+    "tip": "Show ambition that fits the company's path: growing your skills, taking on more responsibility, and adding value in this field."
+  },
+  {
     "cat": "Logistics",
     "q": "When would you be available to start if we moved forward?",
     "tip": "Give a real date or a notice period, plus any trip or project that would delay you. If you can start sooner with a conversation, say so. Do not invent a date you cannot keep."
@@ -103,6 +108,16 @@
     "cat": "Role Fit",
     "q": "What kind of team and pace help you do your best work?",
     "tip": "Describe collaboration, autonomy, and pace with a real example. Then check it against this team: ask how they actually work if you are unsure. Fit is a two-way question."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "How does your experience align with this role?",
+    "tip": "Pick 2 or 3 requirements from the job posting and match each to a specific example from your experience."
+  },
+  {
+    "cat": "Role Fit",
+    "q": "What are your biggest strengths and weaknesses?",
+    "tip": "Back each strength with a quick example. For the weakness, choose a real one that won't sink you for this job, and explain what you're doing to improve it."
   },
   {
     "cat": "Closing Questions",
