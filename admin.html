@@ -107,6 +107,9 @@
     .import-hint {
       font-size: 0.8rem; color: var(--muted); margin-top: -0.5rem; margin-bottom: 1rem;
     }
+    .meta-note { font-size: 0.8rem; color: var(--warning); min-height: 1.1em; margin-top: 0.35rem; }
+    .section-bar { margin-bottom: 1.25rem; }
+    .section-bar .field textarea { min-height: 72px; }
     .lead { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
     .check {
       display: flex; gap: 0.5rem; align-items: flex-start;
@@ -139,7 +142,7 @@
       <div class="header-actions">
         <span class="whoami" id="whoami" hidden></span>
         <button class="ghost" id="signOutBtn" type="button" hidden>Sign out</button>
-        <a href="index.html">← Back to flashcards</a>
+        <a href="index.html">← Home</a>
       </div>
     </header>
 
@@ -168,11 +171,53 @@
           <li>Repository permissions: <strong>Contents → Read and write</strong>. Metadata stays <strong>Read-only</strong> (GitHub includes that automatically).</li>
           <li>Generate the token and paste it here. It starts with <code>github_pat_</code>.</li>
         </ol>
-        <p>The token is sent only to GitHub to verify access and to publish <code>questions.json</code>. It stays in this tab’s session storage, or in local storage if you check remember me. It is never written into the repository. Sign out on a shared computer. Revoke a leaked token at <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">Fine-grained tokens</a>.</p>
+        <p>The token is sent only to GitHub to verify access and to publish a section’s question file plus <code>sections.json</code>. It stays in this tab’s session storage, or in local storage if you check remember me. It is never written into the repository. Sign out on a shared computer. Revoke a leaked token at <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">Fine-grained tokens</a>.</p>
       </div>
     </section>
 
     <section id="editor" hidden>
+      <div class="form-card section-bar">
+        <div class="field">
+          <label for="sectionPicker">Section</label>
+          <select id="sectionPicker"></select>
+        </div>
+        <div class="field">
+          <label for="sectionTitle">Title</label>
+          <input id="sectionTitle" type="text" maxlength="80" />
+        </div>
+        <div class="field">
+          <label for="sectionDescription">Description</label>
+          <textarea id="sectionDescription" maxlength="400"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="saveMetaBtn">Save section details</button>
+          <button type="button" id="newSectionBtn">New section</button>
+        </div>
+        <p class="meta-note" id="metaNote"></p>
+        <p class="import-hint" id="fileHint" style="margin-top:0.6rem">Question file</p>
+      </div>
+
+      <div class="form-card" id="newSectionCard" hidden>
+        <h2>New section</h2>
+        <p class="lead">Creates an empty <code>questions/&lt;id&gt;.json</code> and adds the section to <code>sections.json</code>. You can add questions after that and publish them.</p>
+        <div class="field">
+          <label for="newSectionId">Id</label>
+          <input id="newSectionId" type="text" placeholder="it-technical" maxlength="40" spellcheck="false" autocapitalize="off" />
+        </div>
+        <div class="field">
+          <label for="newSectionTitle">Title</label>
+          <input id="newSectionTitle" type="text" placeholder="IT Technical" maxlength="80" />
+        </div>
+        <div class="field">
+          <label for="newSectionDescription">Description</label>
+          <textarea id="newSectionDescription" placeholder="Short text shown on the home page."></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="button" id="createSectionBtn">Create section</button>
+          <button class="ghost" type="button" id="cancelSectionBtn">Cancel</button>
+        </div>
+      </div>
+
       <div class="toolbar">
         <button class="primary" type="button" id="addBtn">+ Add question</button>
         <button type="button" id="publishBtn">Publish to GitHub</button>
@@ -182,7 +227,7 @@
         <button type="button" id="discardBtn">Discard unpublished changes</button>
         <button type="button" id="restoreBtn" hidden>Restore unpublished edits</button>
       </div>
-      <p class="import-hint">Add, edit, delete, and import stay in this browser until you <strong>Publish to GitHub</strong>. Import adds questions and skips exact duplicates (same question text). Publish commits <code>questions.json</code> on <code>main</code> so everyone sees it.</p>
+      <p class="import-hint">Add, edit, delete, and import stay in this browser until you <strong>Publish to GitHub</strong>. Import adds questions and skips exact duplicates (same question text). Publish commits the selected section’s question file on <code>main</code>.</p>
       <div class="status" id="status" role="status"></div>
 
       <div class="form-card" id="formCard" hidden>
@@ -215,15 +260,21 @@
     </section>
   </div>
 
-  <script src="admin-api.js?v=1"></script>
+  <script src="admin-api.js?v=2"></script>
   <script>
     const TOKEN_SESSION = "paAdminGithubToken";
     const TOKEN_LOCAL = "paAdminGithubToken";
-    const KNOWN_CATS = ["Behavioral", "Ethical / Situational", "Personal", "Motivational", "Profession"];
+    const KNOWN_CATS = [
+      "Background", "Motivation", "Logistics", "Role Fit", "Closing Questions",
+      "Behavioral", "Ethical / Situational", "Personal", "Motivational", "Profession"
+    ];
 
     let questions = [];
     let fileSha = null;
     let savedSnapshot = "[]";
+    let sections = [];
+    let sectionsSha = null;
+    let currentSection = null;
     let currentToken = "";
     let currentLogin = "";
     let unpublishedBackup = null;
@@ -239,8 +290,28 @@
     const signOutBtn = document.getElementById("signOutBtn");
     const whoami = document.getElementById("whoami");
 
-    function isDirty() {
+    function questionsDirty() {
       return JSON.stringify(questions) !== savedSnapshot;
+    }
+
+    function metaDirty() {
+      if (!currentSection) return false;
+      const title = document.getElementById("sectionTitle").value.trim();
+      const description = document.getElementById("sectionDescription").value.trim();
+      return title !== currentSection.title || description !== (currentSection.description || "");
+    }
+
+    function isDirty() {
+      return questionsDirty() || metaDirty();
+    }
+
+    function refreshMetaNote() {
+      const note = document.getElementById("metaNote");
+      note.textContent = metaDirty() ? "Title or description changed. Save section details to publish that." : "";
+    }
+
+    function currentFile() {
+      return currentSection ? currentSection.file : "";
     }
 
     function setStatus(msg, type, sticky) {
@@ -294,20 +365,79 @@
 
     function showEditor(session) {
       currentLogin = session.login;
-      questions = session.questions.map(function (item) { return Object.assign({}, item); });
-      fileSha = session.sha;
-      savedSnapshot = JSON.stringify(questions);
-      unpublishedBackup = null;
-      document.getElementById("restoreBtn").hidden = true;
+      sections = session.sections || [];
+      sectionsSha = session.sha;
       whoami.textContent = "Signed in as @" + session.login;
       whoami.hidden = false;
       signOutBtn.hidden = false;
       loginScreen.hidden = true;
       editor.hidden = false;
       hideForm();
+      document.getElementById("newSectionCard").hidden = true;
+      fillSectionPicker();
+      if (!sections.length) {
+        currentSection = null;
+        questions = [];
+        fileSha = null;
+        savedSnapshot = "[]";
+        document.getElementById("fileHint").textContent = "No sections yet. Create one to start a question file.";
+        render();
+        if (session.missing) {
+          setStatus("sections.json is not on main yet. Create a section to add it.", "ok", true);
+        }
+        return;
+      }
+      openSection(sections[0].id);
+    }
+
+    function fillSectionPicker() {
+      const picker = document.getElementById("sectionPicker");
+      picker.innerHTML = sections.map(function (section) {
+        return '<option value="' + escapeHtml(section.id) + '">' + escapeHtml(section.title) + "</option>";
+      }).join("");
+      if (currentSection) picker.value = currentSection.id;
+    }
+
+    function applyBank(bank) {
+      questions = bank.questions.map(function (item) { return Object.assign({}, item); });
+      fileSha = bank.sha;
+      savedSnapshot = JSON.stringify(questions);
+      unpublishedBackup = null;
+      document.getElementById("restoreBtn").hidden = true;
+      hideForm();
       render();
-      if (session.missing) {
-        setStatus("questions.json is not on main yet. Add questions and publish to create it.", "ok", true);
+    }
+
+    async function openSection(id) {
+      const section = sections.find(function (item) { return item.id === id; });
+      if (!section) return;
+      currentSection = section;
+      document.getElementById("sectionPicker").value = section.id;
+      document.getElementById("sectionTitle").value = section.title;
+      document.getElementById("sectionDescription").value = section.description || "";
+      document.getElementById("fileHint").textContent = "Question file: " + section.file;
+      refreshMetaNote();
+      setStatus("Loading " + section.file + "…");
+      try {
+        const bank = await AdminApi.loadBank(currentToken, section.file);
+        if (!currentSection || currentSection.id !== id) return;
+        applyBank(bank);
+        setStatus("");
+        if (bank.missing) {
+          setStatus(section.file + " is not on main yet. Add questions and publish to create it.", "ok", true);
+        }
+      } catch (err) {
+        if (err.code === "auth") {
+          clearToken();
+          showLogin();
+          showLoginError(err.message);
+          return;
+        }
+        questions = [];
+        fileSha = null;
+        savedSnapshot = "[]";
+        render();
+        setStatus(err.message || "Couldn’t load this section.", "err", true);
       }
     }
 
@@ -335,7 +465,7 @@
     function render() {
       const list = document.getElementById("list");
       const n = questions.length;
-      const dirty = isDirty();
+      const dirty = questionsDirty();
       document.getElementById("count").textContent =
         n + " question" + (n === 1 ? "" : "s") + (dirty ? " · unpublished changes" : " · matches GitHub");
       fillCategories();
@@ -402,6 +532,7 @@
       }
       hideForm();
       render();
+      refreshMetaNote();
     }
 
     function deleteQuestion(i) {
@@ -413,37 +544,44 @@
 
     async function publish() {
       if (publishing) return;
-      if (!isDirty()) {
-        setStatus("No unpublished changes.");
+      if (!currentSection) {
+        setStatus("Create a section before publishing questions.", "err");
         return;
       }
-      if (questions.length === 0 && !confirm("Publish an empty question bank? The public page will have no questions.")) return;
+      if (!questionsDirty()) {
+        setStatus(metaDirty()
+          ? "No question changes. Use Save section details for the title and description."
+          : "No unpublished changes.");
+        return;
+      }
+      const file = currentFile();
+      if (questions.length === 0 && !confirm("Publish an empty question bank for " + currentSection.title + "?")) return;
       publishing = true;
       document.getElementById("publishBtn").disabled = true;
-      setStatus("Publishing questions.json to main…");
+      setStatus("Publishing " + file + " to main…");
       try {
         questions = AdminApi.cleanBank(questions);
-        const result = await AdminApi.publishBank(currentToken, questions, fileSha);
+        const result = await AdminApi.publishBank(currentToken, file, questions, fileSha);
         fileSha = result.sha;
         savedSnapshot = JSON.stringify(questions);
         unpublishedBackup = null;
         document.getElementById("restoreBtn").hidden = true;
         render();
-        setStatus("Published " + questions.length + " questions to questions.json on main. They will be live for everyone in about a minute, once GitHub Pages redeploys.", "ok", true);
+        setStatus("Published " + questions.length + " questions to " + file + " on main. They will be live for everyone in about a minute, once GitHub Pages redeploys.", "ok", true);
       } catch (err) {
         if (err.code === "conflict") {
           unpublishedBackup = questions.map(function (item) { return Object.assign({}, item); });
           try {
-            const latest = await AdminApi.loadBank(currentToken);
+            const latest = await AdminApi.loadBank(currentToken, file);
             questions = latest.questions;
             fileSha = latest.sha;
             savedSnapshot = JSON.stringify(questions);
             hideForm();
             render();
             document.getElementById("restoreBtn").hidden = false;
-            setStatus("Could not publish because questions.json changed on GitHub since you loaded it. Reloaded the latest version. Your unpublished edits were not written. Choose “Restore unpublished edits” to put them back, then publish again.", "err", true);
+            setStatus("Could not publish because " + file + " changed on GitHub since you loaded it. Reloaded the latest version. Your unpublished edits were not written. Choose “Restore unpublished edits” to put them back, then publish again.", "err", true);
           } catch (loadErr) {
-            setStatus("Publish conflicted, and reloading questions.json failed. " + loadErr.message, "err", true);
+            setStatus("Publish conflicted, and reloading " + file + " failed. " + loadErr.message, "err", true);
           }
         } else if (err.code === "auth") {
           clearToken();
@@ -466,18 +604,13 @@
     }
 
     async function discardUnsaved() {
-      if (!isDirty()) { setStatus("No unpublished changes."); return; }
-      if (!confirm("Discard unpublished changes and reload questions.json from GitHub?")) return;
+      if (!questionsDirty()) { setStatus("No unpublished question changes."); return; }
+      const file = currentFile() || "this section";
+      if (!confirm("Discard unpublished question changes and reload " + file + " from GitHub?")) return;
       try {
-        const latest = await AdminApi.loadBank(currentToken);
-        questions = latest.questions;
-        fileSha = latest.sha;
-        savedSnapshot = JSON.stringify(questions);
-        unpublishedBackup = null;
-        document.getElementById("restoreBtn").hidden = true;
-        hideForm();
-        render();
-        setStatus("Reloaded the latest questions.json. Unpublished changes were discarded.", "ok");
+        const latest = await AdminApi.loadBank(currentToken, currentFile());
+        applyBank(latest);
+        setStatus("Reloaded " + file + ". Unpublished question changes were discarded.", "ok");
       } catch (err) {
         if (err.code === "auth") {
           clearToken();
@@ -491,12 +624,103 @@
       }
     }
 
+    async function saveSectionDetails() {
+      if (!currentSection) { setStatus("Create a section first.", "err"); return; }
+      const title = document.getElementById("sectionTitle").value.trim();
+      const description = document.getElementById("sectionDescription").value.trim();
+      if (!title) { setStatus("A section needs a title.", "err"); return; }
+      if (!metaDirty()) { setStatus("No changes to the section details."); return; }
+      const next = sections.map(function (section) {
+        if (section.id !== currentSection.id) return section;
+        return { id: section.id, title: title, description: description, file: section.file };
+      });
+      document.getElementById("saveMetaBtn").disabled = true;
+      try {
+        const result = await AdminApi.publishSections(currentToken, next, sectionsSha);
+        sections = next;
+        sectionsSha = result.sha;
+        currentSection = next.find(function (section) { return section.id === currentSection.id; });
+        fillSectionPicker();
+        refreshMetaNote();
+        setStatus("Saved the title and description in sections.json. The home page will update in about a minute, once GitHub Pages redeploys.", "ok", true);
+      } catch (err) {
+        if (err.code === "conflict") {
+          try {
+            const latest = await AdminApi.loadSections(currentToken);
+            sections = latest.sections;
+            sectionsSha = latest.sha;
+            const still = sections.find(function (section) { return currentSection && section.id === currentSection.id; });
+            if (still) currentSection = still;
+            fillSectionPicker();
+            if (still) {
+              document.getElementById("sectionTitle").value = still.title;
+              document.getElementById("sectionDescription").value = still.description || "";
+            }
+            refreshMetaNote();
+            setStatus("sections.json changed on GitHub, so the title and description were not saved. Reloaded the latest section list.", "err", true);
+          } catch (loadErr) {
+            setStatus("Couldn’t save section details, and reloading sections.json failed. " + loadErr.message, "err", true);
+          }
+        } else if (err.code === "auth") {
+          clearToken();
+          showLogin();
+          showLoginError(err.message);
+        } else {
+          setStatus(err.message || "Couldn’t save section details.", "err", true);
+        }
+      } finally {
+        document.getElementById("saveMetaBtn").disabled = false;
+      }
+    }
+
+    function showNewSection() {
+      document.getElementById("newSectionCard").hidden = false;
+      document.getElementById("newSectionId").focus();
+    }
+
+    function hideNewSection() {
+      document.getElementById("newSectionCard").hidden = true;
+      document.getElementById("newSectionId").value = "";
+      document.getElementById("newSectionTitle").value = "";
+      document.getElementById("newSectionDescription").value = "";
+    }
+
+    async function createNewSection() {
+      if (isDirty() && !confirm("Create a section now? Unpublished edits in the editor will be discarded.")) return;
+      const draft = {
+        id: document.getElementById("newSectionId").value.trim(),
+        title: document.getElementById("newSectionTitle").value.trim(),
+        description: document.getElementById("newSectionDescription").value.trim()
+      };
+      document.getElementById("createSectionBtn").disabled = true;
+      setStatus("Creating " + (draft.id || "section") + "…");
+      try {
+        const result = await AdminApi.createSection(currentToken, draft, sections, sectionsSha);
+        sections = result.sections;
+        sectionsSha = result.sha;
+        hideNewSection();
+        fillSectionPicker();
+        await openSection(result.id);
+        setStatus("Created " + result.file + " and added it to sections.json. Add questions, then publish. The home page updates in about a minute.", "ok", true);
+      } catch (err) {
+        if (err.code === "auth") {
+          clearToken();
+          showLogin();
+          showLoginError(err.message);
+        } else {
+          setStatus(err.message || "Couldn’t create the section.", "err", true);
+        }
+      } finally {
+        document.getElementById("createSectionBtn").disabled = false;
+      }
+    }
+
     function exportJSON() {
       const blob = new Blob([AdminApi.serializeBank(questions)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "pa-interview-questions.json";
+      a.download = (currentSection ? currentSection.id : "questions") + "-questions.json";
       a.click();
       URL.revokeObjectURL(url);
       setStatus("Exported the questions currently open in the editor.", "ok");
@@ -566,6 +790,9 @@
       questions = [];
       fileSha = null;
       savedSnapshot = "[]";
+      sections = [];
+      sectionsSha = null;
+      currentSection = null;
       unpublishedBackup = null;
       tokenInput.value = "";
       rememberMe.checked = false;
@@ -592,6 +819,21 @@
     });
     document.getElementById("importFile").addEventListener("change", importJSON);
     document.getElementById("discardBtn").addEventListener("click", discardUnsaved);
+    document.getElementById("sectionPicker").addEventListener("change", function (e) {
+      const nextId = e.target.value;
+      if (currentSection && nextId === currentSection.id) return;
+      if (isDirty() && !confirm("Switch sections? Unpublished changes in this editor will be lost.")) {
+        if (currentSection) e.target.value = currentSection.id;
+        return;
+      }
+      openSection(nextId);
+    });
+    document.getElementById("sectionTitle").addEventListener("input", refreshMetaNote);
+    document.getElementById("sectionDescription").addEventListener("input", refreshMetaNote);
+    document.getElementById("saveMetaBtn").addEventListener("click", saveSectionDetails);
+    document.getElementById("newSectionBtn").addEventListener("click", showNewSection);
+    document.getElementById("createSectionBtn").addEventListener("click", createNewSection);
+    document.getElementById("cancelSectionBtn").addEventListener("click", hideNewSection);
     document.getElementById("restoreBtn").addEventListener("click", restoreUnpublished);
     document.getElementById("list").addEventListener("click", function (e) {
       const edit = e.target.closest("[data-edit]");

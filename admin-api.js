@@ -7,7 +7,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const OWNER = "zachwich";
   const REPO = "pa_interview_questions";
-  const FILE_PATH = "questions.json";
+  const SECTIONS_PATH = "sections.json";
   const BRANCH = "main";
   const API_ROOT = "https://api.github.com";
 
@@ -48,20 +48,21 @@
     });
   }
 
-  function parseBankJson(text) {
+  function parseBankJson(text, label) {
+    const name = label || "question file";
     let parsed;
     try {
       parsed = JSON.parse(text);
     } catch (e) {
-      throw fail("questions.json on GitHub is not valid JSON.", "badfile");
+      throw fail(name + " on GitHub is not valid JSON.", "badfile");
     }
     if (!Array.isArray(parsed)) {
-      throw fail("questions.json must be a JSON array of {cat, q, tip} objects.", "badfile");
+      throw fail(name + " must be a JSON array of {cat, q, tip} objects.", "badfile");
     }
     return parsed.map(function (item, i) {
       const cleaned = cleanQuestion(item);
       if (!cleaned) {
-        throw fail("questions.json item " + (i + 1) + " is missing question text.", "badfile");
+        throw fail(name + " item " + (i + 1) + " is missing question text.", "badfile");
       }
       return cleaned;
     });
@@ -69,6 +70,63 @@
 
   function serializeBank(questions) {
     return JSON.stringify(cleanBank(questions), null, 2) + "\n";
+  }
+
+  function safePath(filePath) {
+    const clean = String(filePath || "").replace(/^\/+/, "");
+    const parts = clean.split("/");
+    if (!clean || !/^[A-Za-z0-9._/-]+$/.test(clean) || parts.some(function (part) {
+      return !part || part === "." || part === "..";
+    })) {
+      throw fail("That file path is not allowed.", "badfile");
+    }
+    return clean;
+  }
+
+  function encodeRepoPath(clean) {
+    return clean.split("/").map(function (part) { return encodeURIComponent(part); }).join("/");
+  }
+
+  function isSectionId(id) {
+    return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id);
+  }
+
+  function cleanSection(item, index) {
+    const n = (index == null ? 0 : index) + 1;
+    if (!item || typeof item !== "object") throw fail("Section " + n + " is invalid.", "badfile");
+    const id = String(item.id || "").trim();
+    if (!isSectionId(id)) {
+      throw fail("Section id \"" + id + "\" must use lowercase letters, numbers, and hyphens.", "badfile");
+    }
+    const title = String(item.title || "").trim();
+    if (!title) throw fail("Section \"" + id + "\" needs a title.", "badfile");
+    const description = item.description == null ? "" : String(item.description).trim();
+    const file = safePath(item.file || ("questions/" + id + ".json"));
+    if (file.indexOf("questions/") !== 0 || file.slice(-5) !== ".json") {
+      throw fail("Section files must live in questions/ and end with .json.", "badfile");
+    }
+    return { id: id, title: title, description: description, file: file };
+  }
+
+  function parseSections(text) {
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      throw fail("sections.json on GitHub is not valid JSON.", "badfile");
+    }
+    if (!Array.isArray(parsed)) throw fail("sections.json must be a JSON array.", "badfile");
+    const sections = parsed.map(cleanSection);
+    const ids = {};
+    sections.forEach(function (section) {
+      if (ids[section.id]) throw fail("sections.json lists \"" + section.id + "\" more than once.", "badfile");
+      ids[section.id] = true;
+    });
+    return sections;
+  }
+
+  function serializeSections(sections) {
+    return JSON.stringify(sections.map(cleanSection), null, 2) + "\n";
   }
 
   function utf8ToBase64(str) {
@@ -151,38 +209,61 @@
     return { ok: res.ok, status: res.status, data: data, headers: res.headers };
   }
 
-  async function loadBank(token) {
+  async function loadRawFile(token, filePath) {
     const authToken = normalizeToken(token);
-    const path = "/repos/" + OWNER + "/" + REPO + "/contents/" + FILE_PATH + "?ref=" + encodeURIComponent(BRANCH);
-    const result = await gh(authToken, path);
+    const clean = safePath(filePath);
+    const result = await gh(authToken, "/repos/" + OWNER + "/" + REPO + "/contents/" + encodeRepoPath(clean) + "?ref=" + encodeURIComponent(BRANCH));
     if (result.status === 404) {
-      // A fine-grained token that cannot see this repo also 404s, even though the file exists.
-      const listing = await gh(authToken, "/repos/" + OWNER + "/" + REPO + "/contents/?ref=" + encodeURIComponent(BRANCH));
+      const slash = clean.lastIndexOf("/");
+      const parent = slash === -1 ? "" : clean.slice(0, slash);
+      const baseName = slash === -1 ? clean : clean.slice(slash + 1);
+      const listPath = "/repos/" + OWNER + "/" + REPO + "/contents" +
+        (parent ? "/" + encodeRepoPath(parent) : "") + "?ref=" + encodeURIComponent(BRANCH);
+      const listing = await gh(authToken, listPath);
+      if (listing.status === 404 && parent) {
+        return { text: "", sha: null, missing: true, path: clean };
+      }
       if (!listing.ok) {
         const code = listing.status === 401 ? "auth" : (listing.status === 403 ? "forbidden" : "notfound");
-        throw fail(githubFailureMessage(listing.status, listing.data, listing, "list files in " + OWNER + "/" + REPO), code);
+        throw fail(githubFailureMessage(listing.status, listing.data, listing, "list " + (parent || "the repository")), code);
       }
       const names = Array.isArray(listing.data) ? listing.data.map(function (entry) { return entry && entry.name; }) : [];
-      if (names.indexOf(FILE_PATH) !== -1) {
+      if (names.indexOf(baseName) !== -1) {
         throw fail(
-          "GitHub could not read questions.json with this token, even though the file is in the repository. Set repository permission Contents to Read and write on pa_interview_questions.",
+          "GitHub could not read " + clean + " with this token, even though the file is in the repository. Set repository permission Contents to Read and write on pa_interview_questions.",
           "forbidden"
         );
       }
-      return { questions: [], sha: null, missing: true };
+      return { text: "", sha: null, missing: true, path: clean };
     }
     if (!result.ok) {
       const code = result.status === 401 ? "auth" : (result.status === 403 ? "forbidden" : "github");
-      throw fail(githubFailureMessage(result.status, result.data, result, "read questions.json"), code);
+      throw fail(githubFailureMessage(result.status, result.data, result, "read " + clean), code);
     }
     if (!result.data || result.data.content == null) {
-      throw fail("GitHub did not return the contents of questions.json.", "badfile");
+      throw fail("GitHub did not return the contents of " + clean + ".", "badfile");
     }
-    const questions = parseBankJson(base64ToUtf8(result.data.content));
-    return { questions: questions, sha: result.data.sha || null, missing: false };
+    return { text: base64ToUtf8(result.data.content), sha: result.data.sha || null, missing: false, path: clean };
   }
 
-  async function verifyAndLoad(token) {
+  async function loadBank(token, filePath) {
+    const raw = await loadRawFile(token, filePath);
+    if (raw.missing) return { questions: [], sha: null, missing: true, path: raw.path };
+    return {
+      questions: parseBankJson(raw.text, raw.path),
+      sha: raw.sha,
+      missing: false,
+      path: raw.path
+    };
+  }
+
+  async function loadSections(token) {
+    const raw = await loadRawFile(token, SECTIONS_PATH);
+    if (raw.missing) return { sections: [], sha: null, missing: true };
+    return { sections: parseSections(raw.text), sha: raw.sha, missing: false };
+  }
+
+  async function verifyAccess(token) {
     const authToken = normalizeToken(token);
     const userRes = await gh(authToken, "/user");
     if (!userRes.ok) {
@@ -205,9 +286,18 @@
         "nopush"
       );
     }
+    return { login: login };
+  }
 
-    const bank = await loadBank(authToken);
-    return { login: login, questions: bank.questions, sha: bank.sha, missing: bank.missing };
+  async function verifyAndLoad(token) {
+    const access = await verifyAccess(token);
+    const manifest = await loadSections(token);
+    return {
+      login: access.login,
+      sections: manifest.sections,
+      sha: manifest.sha,
+      missing: manifest.missing
+    };
   }
 
   function isPublishConflict(status, data) {
@@ -216,51 +306,104 @@
     return status === 422 && /sha|already exists/i.test(msg);
   }
 
-  async function publishBank(token, questions, sha) {
+  async function publishContent(token, filePath, text, sha, message) {
     const authToken = normalizeToken(token);
-    const content = utf8ToBase64(serializeBank(questions));
+    const clean = safePath(filePath);
     const body = {
-      message: "Update shared interview questions from admin (" + questions.length + ")",
-      content: content,
+      message: message || ("Update " + clean),
+      content: utf8ToBase64(text),
       branch: BRANCH
     };
     if (sha) body.sha = sha;
-    const result = await gh(authToken, "/repos/" + OWNER + "/" + REPO + "/contents/" + FILE_PATH, {
+    const result = await gh(authToken, "/repos/" + OWNER + "/" + REPO + "/contents/" + encodeRepoPath(clean), {
       method: "PUT",
       body: body
     });
     if (isPublishConflict(result.status, result.data)) {
-      throw fail(
-        "questions.json changed on GitHub since you loaded it, so this publish was not applied.",
-        "conflict"
-      );
+      throw fail(clean + " changed on GitHub since you loaded it, so this publish was not applied.", "conflict");
     }
     if (!result.ok) {
       const code = result.status === 401 ? "auth" : (result.status === 403 ? "forbidden" : "github");
-      throw fail(githubFailureMessage(result.status, result.data, result, "publish questions.json"), code);
+      throw fail(githubFailureMessage(result.status, result.data, result, "publish " + clean), code);
     }
     const newSha = result.data && result.data.content && result.data.content.sha;
     const commitSha = result.data && result.data.commit && result.data.commit.sha;
-    return { sha: newSha || sha || null, commitSha: commitSha || null };
+    return { sha: newSha || sha || null, commitSha: commitSha || null, path: clean };
+  }
+
+  async function publishBank(token, filePath, questions, sha) {
+    const clean = safePath(filePath);
+    const cleaned = cleanBank(questions);
+    return publishContent(
+      token,
+      clean,
+      JSON.stringify(cleaned, null, 2) + "\n",
+      sha,
+      "Update " + clean + " from admin (" + cleaned.length + ")"
+    );
+  }
+
+  async function publishSections(token, sections, sha) {
+    return publishContent(token, SECTIONS_PATH, serializeSections(sections), sha, "Update interview sections");
+  }
+
+  async function createSection(token, draft, sections, sectionsSha) {
+    const id = String(draft && draft.id || "").trim();
+    const title = String(draft && draft.title || "").trim();
+    const description = String(draft && draft.description || "").trim();
+    if (!isSectionId(id)) {
+      throw fail("Use a short id like it-technical: lowercase letters, numbers, and hyphens.", "badfile");
+    }
+    if (!title) throw fail("A new section needs a title.", "badfile");
+    const current = (sections || []).map(cleanSection);
+    if (current.some(function (section) { return section.id === id; })) {
+      throw fail("A section with id \"" + id + "\" already exists.", "badfile");
+    }
+    const file = "questions/" + id + ".json";
+    if (current.some(function (section) { return section.file === file; })) {
+      throw fail("That question file is already used by another section.", "badfile");
+    }
+    await publishContent(token, file, "[]\n", null, "Add empty question bank " + file);
+    const next = current.concat([{ id: id, title: title, description: description, file: file }]);
+    try {
+      const published = await publishSections(token, next, sectionsSha);
+      return { sections: next, sha: published.sha, file: file, id: id };
+    } catch (err) {
+      if (err.code === "conflict") {
+        err.message = "Created " + file + ", but sections.json changed before it could be updated. Reload and add the section again if it is missing.";
+      }
+      throw err;
+    }
   }
 
   return {
     OWNER: OWNER,
     REPO: REPO,
-    FILE_PATH: FILE_PATH,
+    SECTIONS_PATH: SECTIONS_PATH,
     BRANCH: BRANCH,
     normalizeQuestionText: normalizeQuestionText,
     cleanQuestion: cleanQuestion,
     cleanBank: cleanBank,
     parseBankJson: parseBankJson,
     serializeBank: serializeBank,
+    safePath: safePath,
+    isSectionId: isSectionId,
+    cleanSection: cleanSection,
+    parseSections: parseSections,
+    serializeSections: serializeSections,
     utf8ToBase64: utf8ToBase64,
     base64ToUtf8: base64ToUtf8,
     githubFailureMessage: githubFailureMessage,
     normalizeToken: normalizeToken,
+    loadRawFile: loadRawFile,
     loadBank: loadBank,
+    loadSections: loadSections,
+    verifyAccess: verifyAccess,
     verifyAndLoad: verifyAndLoad,
+    publishContent: publishContent,
     publishBank: publishBank,
+    publishSections: publishSections,
+    createSection: createSection,
     isPublishConflict: isPublishConflict
   };
 });

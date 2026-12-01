@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practice · Interview Questions</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #334155;
+      --accent: #38bdf8;
+      --accent-soft: #7dd3fc;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(ellipse at top, #1e293b 0%, #0f172a 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.25rem;
+      line-height: 1.5;
+    }
+    header { text-align: center; margin-bottom: 1rem; max-width: 640px; }
+    header h1 {
+      font-size: clamp(1.4rem, 4vw, 1.85rem);
+      font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.25rem;
+    }
+    header p { color: var(--muted); font-size: 0.9rem; }
+    .top-links { margin-bottom: 1rem; font-size: 0.85rem; }
+    .top-links a { color: var(--accent-soft); text-decoration: none; margin: 0 0.5rem; }
+    .top-links a:hover { text-decoration: underline; }
+    .load-note {
+      font-size: 0.8rem; color: var(--warning); text-align: center;
+      max-width: 560px; margin: -0.25rem 0 0.9rem;
+    }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 1rem; padding: 1rem 1.15rem;
+      width: min(100%, 560px); margin-bottom: 1.25rem;
+    }
+    .panel-row {
+      display: flex; flex-wrap: wrap; gap: 0.5rem;
+      align-items: center; margin-bottom: 0.75rem;
+    }
+    .panel-row:last-child { margin-bottom: 0; }
+    .panel-label {
+      font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); width: 100%; margin-bottom: 0.15rem;
+    }
+
+    .mode-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 0.45rem 0.9rem; border-radius: 999px; font-size: 0.8rem;
+      font-weight: 500; cursor: pointer; transition: all 0.15s ease;
+    }
+    .mode-btn:hover { border-color: var(--accent); color: var(--accent-soft); }
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent-soft);
+    }
+    .mode-btn.test-active {
+      background: rgba(52, 211, 153, 0.18); border-color: var(--success); color: var(--success);
+    }
+
+    .filter-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.78rem;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent-soft); }
+    .filter-btn.active {
+      background: rgba(56, 189, 248, 0.15); border-color: var(--accent); color: var(--accent-soft);
+    }
+    .filter-hint {
+      font-size: 0.72rem; color: var(--muted); width: 100%; margin-top: 0.15rem;
+    }
+
+    .progress-bar-wrap { margin-top: 0.6rem; display: none; }
+    .progress-bar-wrap.visible { display: block; }
+    .progress-bar-bg {
+      height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, #0ea5e9, #34d399);
+      border-radius: 999px; width: 0%; transition: width 0.3s ease;
+    }
+    .progress-text {
+      font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem;
+      display: flex; justify-content: space-between;
+    }
+
+    .progress { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.85rem; }
+    .progress strong { color: var(--accent-soft); }
+
+    /* Main layout: card + side list */
+    .main-area {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      justify-content: center;
+      width: min(100%, 680px);
+      margin-bottom: 1rem;
+    }
+
+    .card-container {
+      perspective: 1200px;
+      width: min(100%, 480px);
+      height: 340px;
+      flex-shrink: 1;
+    }
+    .card {
+      width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1); cursor: pointer;
+    }
+    .card.flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 1.25rem;
+      padding: 1.5rem 1.35rem; display: flex; flex-direction: column;
+      justify-content: space-between; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      border: 1px solid var(--border);
+    }
+    .card-front { background: linear-gradient(145deg, #1e3a5f 0%, #1e293b 100%); }
+    .card-back {
+      background: linear-gradient(145deg, #0f766e 0%, #134e4a 100%);
+      transform: rotateY(180deg);
+    }
+    .category {
+      display: inline-block; font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 0.25rem 0.65rem; border-radius: 999px;
+      background: rgba(255,255,255,0.12); color: var(--accent-soft); width: fit-content;
+    }
+    .card-back .category { background: rgba(255,255,255,0.15); color: #a7f3d0; }
+    .question {
+      font-size: clamp(1.05rem, 2.8vw, 1.25rem); font-weight: 600; line-height: 1.45;
+      flex: 1; display: flex; align-items: center; padding: 0.6rem 0; overflow-y: auto;
+    }
+    .card-back .question {
+      font-size: 0.92rem; font-weight: 500; color: #ecfdf5; white-space: pre-wrap;
+    }
+    .hint {
+      font-size: 0.78rem; color: rgba(255,255,255,0.6);
+      border-top: 1px solid rgba(255,255,255,0.12); padding-top: 0.7rem;
+    }
+    .card-back .hint { color: #a7f3d0; }
+
+    /* Question number list (Test Mode) */
+    .q-list-side {
+      display: none;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: 0.75rem 0.6rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      min-width: 52px;
+      align-items: center;
+    }
+    .q-list-side.visible { display: flex; }
+    .q-list-side .side-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .q-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: default;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.15s ease;
+      opacity: 0.4;
+    }
+    .q-num.viewed {
+      opacity: 1;
+      cursor: pointer;
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .q-num.viewed:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+    .q-num.current {
+      opacity: 1;
+      border-color: var(--accent-soft);
+      background: rgba(56, 189, 248, 0.25);
+      color: var(--accent-soft);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+    .q-num.review::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .nav {
+      display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;
+      justify-content: center; margin-bottom: 0.75rem;
+    }
+    button.nav-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 0.65rem 1.1rem; border-radius: 0.7rem; font-size: 0.875rem;
+      font-weight: 500; cursor: pointer; transition: all 0.15s ease;
+    }
+    button.nav-btn:hover:not(:disabled) { background: var(--surface2); border-color: var(--accent); }
+    button.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.primary {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7); border: none; color: white;
+    }
+    button.primary:hover:not(:disabled) { background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
+    button.shuffle {
+      background: transparent; border: 1px dashed var(--border); color: var(--muted);
+    }
+    button.shuffle:hover { border-color: var(--accent); color: var(--accent-soft); }
+
+    button.review-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    button.review-btn:hover {
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+    button.review-btn.active {
+      background: rgba(251, 191, 36, 0.15);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .test-actions {
+      display: none; gap: 0.6rem; flex-wrap: wrap; justify-content: center; margin-bottom: 0.5rem;
+    }
+    .test-actions.visible { display: flex; }
+
+    .done-screen {
+      display: none; text-align: center; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 1.25rem;
+      padding: 2rem 1.5rem; width: min(100%, 420px); margin-bottom: 1.25rem;
+    }
+    .done-screen.visible { display: block; }
+    .done-screen h2 { font-size: 1.35rem; margin-bottom: 0.5rem; color: var(--success); }
+    .done-screen p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.25rem; }
+    .done-stats {
+      display: flex; justify-content: center; gap: 1.5rem;
+      margin-bottom: 1.25rem; font-size: 0.9rem;
+    }
+    .done-stats strong { color: var(--accent-soft); display: block; font-size: 1.4rem; }
+
+    footer {
+      margin-top: 1.5rem; text-align: center; color: var(--muted);
+      font-size: 0.78rem; max-width: 480px;
+    }
+    footer kbd {
+      background: var(--surface); padding: 0.12rem 0.35rem; border-radius: 0.25rem;
+      font-size: 0.72rem; border: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .main-area { flex-direction: column; align-items: center; }
+      .q-list-side {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        min-width: auto;
+        width: 100%;
+        max-width: 480px;
+      }
+      .card-container { height: 300px; width: 100%; }
+      button.nav-btn { padding: 0.55rem 0.9rem; font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="sectionTitle">Interview practice</h1>
+    <p id="tagline">Loading this section…</p>
+  </header>
+
+  <div class="top-links">
+    <a href="index.html">← All sections</a>
+    <a href="admin.html">Admin</a>
+  </div>
+  <p class="load-note" id="loadNote" hidden></p>
+
+  <div class="panel">
+    <div class="panel-row">
+      <span class="panel-label">Mode</span>
+      <button class="mode-btn active" id="modePractice" onclick="setMode('practice')">Practice</button>
+      <button class="mode-btn" id="modeTest" onclick="setMode('test')">Test Mode (10 random)</button>
+    </div>
+
+    <div class="panel-row" id="filterRow">
+      <span class="panel-label">Question types (select one or more)</span>
+      <span class="filter-hint">Click multiple categories to combine them. “All” clears the selection.</span>
+    </div>
+
+    <div class="progress-bar-wrap" id="testProgressWrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="testProgressFill"></div>
+      </div>
+      <div class="progress-text">
+        <span id="testProgressLabel">0 of 10 viewed</span>
+        <span id="testReviewLabel">0 marked for review</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress" id="cardProgress">
+    Card <strong id="current">1</strong> of <strong id="total">0</strong>
+  </div>
+
+  <div class="done-screen" id="doneScreen">
+    <h2>Session complete</h2>
+    <p>You’ve gone through all 10 questions.</p>
+    <div class="done-stats">
+      <div><strong id="statViewed">0</strong> Viewed</div>
+      <div><strong id="statReview">0</strong> Marked for review</div>
+    </div>
+    <button class="nav-btn primary" onclick="restartTest()">New 10-question test</button>
+    <button class="nav-btn" onclick="setMode('practice')" style="margin-left:0.5rem">Exit Test Mode</button>
+  </div>
+
+  <div class="main-area">
+    <div class="card-container" id="cardContainer">
+      <div class="card" id="card" onclick="flipCard()">
+        <div class="card-face card-front">
+          <span class="category" id="cat-front">Behavioral</span>
+          <div class="question" id="q-front">Loading…</div>
+          <div class="hint">Click card or press Space to flip</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="category" id="cat-back">Focus / Notes</span>
+          <div class="question" id="q-back"></div>
+          <div class="hint">Answer out loud · 60–90 seconds is ideal</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1–10 list (Test Mode only) -->
+    <div class="q-list-side" id="qListSide">
+      <span class="side-label">Q</span>
+      <!-- numbers injected by JS -->
+    </div>
+  </div>
+
+  <div class="test-actions" id="testActions">
+    <button class="nav-btn review-btn" id="markReviewBtn" onclick="toggleReview()">Mark for review</button>
+  </div>
+
+  <div class="nav" id="navButtons">
+    <button class="nav-btn" id="prev" onclick="prevCard()" disabled>← Prev</button>
+    <button class="nav-btn primary" onclick="flipCard()">Flip</button>
+    <button class="nav-btn" id="next" onclick="nextCard()">Next →</button>
+    <button class="nav-btn shuffle" id="shuffleBtn" onclick="shuffleDeck()">Shuffle</button>
+  </div>
+
+  <footer>
+    Keyboard: <kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>Space</kbd> flip · <kbd>S</kbd> shuffle<br />
+    Test Mode: 10 random questions · use the numbers on the right to jump back
+  </footer>
+
+  <script>
+    const TEST_SIZE = 10;
+    const PREFERRED_CATS = [
+      "Background", "Motivation", "Logistics", "Role Fit", "Closing Questions",
+      "Behavioral", "Ethical / Situational", "Personal", "Motivational", "Profession"
+    ];
+    const params = new URLSearchParams(location.search);
+    const sectionId = (params.get("section") || "").trim();
+    let sectionMeta = null;
+    let reviewSet = new Set();
+
+    function cacheKey() {
+      return "paQuestionsSharedCache:" + (sectionMeta ? sectionMeta.id : sectionId);
+    }
+    function reviewKey() {
+      return "paInterviewReview:" + (sectionMeta ? sectionMeta.id : sectionId);
+    }
+    function normalizeReviewText(str) {
+      return String(str || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+    }
+    function readReviewSet() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(reviewKey()) || "[]");
+        return new Set(Array.isArray(raw) ? raw.map(normalizeReviewText).filter(Boolean) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+    function writeReviewSet() {
+      try { localStorage.setItem(reviewKey(), JSON.stringify([...reviewSet])); } catch (e) {}
+    }
+    function safeFile(file) {
+      if (typeof file !== "string") return null;
+      if (!file || file.includes("..") || file.startsWith("/") || file.includes("://") || file.includes("\\")) return null;
+      return file;
+    }
+
+    let questions = [];
+    let deck = [];
+    let index = 0;
+    let selectedCats = new Set(["all"]);
+    let mode = "practice";
+    let viewed = [];
+    let markedReview = [];
+    let highestReached = 0;
+    let fetchGen = 0;
+    let loadSource = "";
+
+    const cardEl = document.getElementById("card");
+    const qFront = document.getElementById("q-front");
+    const qBack = document.getElementById("q-back");
+    const catFront = document.getElementById("cat-front");
+    const catBack = document.getElementById("cat-back");
+    const currentEl = document.getElementById("current");
+    const totalEl = document.getElementById("total");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const testActions = document.getElementById("testActions");
+    const testProgressWrap = document.getElementById("testProgressWrap");
+    const doneScreen = document.getElementById("doneScreen");
+    const cardContainer = document.getElementById("cardContainer");
+    const navButtons = document.getElementById("navButtons");
+    const cardProgress = document.getElementById("cardProgress");
+    const qListSide = document.getElementById("qListSide");
+    const markReviewBtn = document.getElementById("markReviewBtn");
+    const loadNote = document.getElementById("loadNote");
+    const tagline = document.getElementById("tagline");
+
+    function normalizeBank(data) {
+      if (!Array.isArray(data)) throw new Error("Question bank is not a list");
+      const list = data.filter(function (item) {
+        return item && typeof item.q === "string" && item.q.trim();
+      }).map(function (item) {
+        return {
+          cat: String(item.cat || "Behavioral").trim() || "Behavioral",
+          q: String(item.q).trim(),
+          tip: item.tip == null ? "" : String(item.tip)
+        };
+      });
+      return list;
+    }
+
+    function readCache() {
+      try {
+        let raw = localStorage.getItem(cacheKey());
+        if (!raw && sectionMeta && sectionMeta.id === "pa") raw = localStorage.getItem("paQuestionsSharedCache");
+        if (!raw) return null;
+        return normalizeBank(JSON.parse(raw));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeCache(list) {
+      try { localStorage.setItem(cacheKey(), JSON.stringify(list)); } catch (e) {}
+    }
+
+    function showLoadNote(source, count) {
+      if (source === "network") {
+        loadNote.hidden = true;
+        loadNote.textContent = "";
+        tagline.textContent = count + (count === 1 ? " question" : " questions") + " · Flip for focus notes";
+        return;
+      }
+      loadNote.hidden = false;
+      const fileName = sectionMeta ? sectionMeta.file : "this section";
+      if (source === "cache") {
+        loadNote.textContent = "You’re offline, so this is the last copy of this section saved on this device. It will refresh when " + fileName + " loads again.";
+        tagline.textContent = count + " saved on this device · Flip for focus notes";
+      } else if (source === "empty") {
+        loadNote.textContent = "This section has no questions yet. Add some in Admin, then publish.";
+        tagline.textContent = "No questions yet";
+      } else {
+        loadNote.textContent = "Couldn’t load " + fileName + ", and this browser has no saved copy of this section.";
+        tagline.textContent = "Section unavailable";
+      }
+    }
+
+    function uniqueCategories(list) {
+      const present = [];
+      list.forEach(function (item) {
+        if (item.cat && present.indexOf(item.cat) === -1) present.push(item.cat);
+      });
+      present.sort(function (a, b) {
+        const ia = PREFERRED_CATS.indexOf(a);
+        const ib = PREFERRED_CATS.indexOf(b);
+        if (ia === -1 && ib === -1) return a.localeCompare(b);
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
+      return present;
+    }
+
+    function renderCategoryFilters() {
+      const row = document.getElementById("filterRow");
+      const hint = row.querySelector(".filter-hint");
+      row.querySelectorAll(".filter-btn").forEach(function (btn) { btn.remove(); });
+      const cats = uniqueCategories(questions);
+      const frag = document.createDocumentFragment();
+      function makeBtn(cat, label) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-btn";
+        btn.dataset.cat = cat;
+        btn.textContent = label;
+        frag.appendChild(btn);
+      }
+      makeBtn("all", "All");
+      cats.forEach(function (cat) { makeBtn(cat, cat); });
+      hint.before(frag);
+      const allowed = new Set(cats);
+      selectedCats.forEach(function (cat) {
+        if (cat !== "all" && !allowed.has(cat)) selectedCats.delete(cat);
+      });
+      if (selectedCats.size === 0) selectedCats.add("all");
+      updateFilterUI();
+    }
+
+    function commitBank(list, source) {
+      const changed = JSON.stringify(list) !== JSON.stringify(questions);
+      questions = list;
+      loadSource = source;
+      renderCategoryFilters();
+      if (source === "network" || source === "empty") writeCache(list);
+      showLoadNote(source, list.length);
+      if (mode === "test" && deck.length) return;
+      if (!changed && deck.length) return;
+      rebuildPracticeDeck();
+    }
+
+    async function loadSharedBank() {
+      if (!sectionMeta) return;
+      const gen = ++fetchGen;
+      const file = sectionMeta.file;
+      try {
+        const res = await fetch(file + "?v=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const list = normalizeBank(await res.json());
+        if (gen !== fetchGen) return;
+        commitBank(list, list.length ? "network" : "empty");
+      } catch (err) {
+        if (gen !== fetchGen) return;
+        if (loadSource === "network" || loadSource === "empty") return;
+        const cached = readCache();
+        if (cached) commitBank(cached, "cache");
+        else commitBank([], "fallback");
+      }
+    }
+
+    async function loadSection() {
+      if (!sectionId) {
+        document.getElementById("sectionTitle").textContent = "Choose a section";
+        tagline.textContent = "Open a section from the home page.";
+        loadNote.hidden = false;
+        loadNote.textContent = "This practice page needs a section. Go back and pick one.";
+        qFront.textContent = "Pick a section from the home page.";
+        return;
+      }
+      try {
+        const res = await fetch("sections.json?v=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const sections = await res.json();
+        if (!Array.isArray(sections)) throw new Error("bad manifest");
+        sectionMeta = sections.find(function (item) { return item && item.id === sectionId; }) || null;
+        if (!sectionMeta || !safeFile(sectionMeta.file)) {
+          document.getElementById("sectionTitle").textContent = "Section not found";
+          tagline.textContent = "No section with id “" + sectionId + "”.";
+          loadNote.hidden = false;
+          loadNote.textContent = "That section is not in sections.json. Go back and pick another.";
+          qFront.textContent = "This section is not in the list.";
+          return;
+        }
+        document.getElementById("sectionTitle").textContent = sectionMeta.title || sectionId;
+        document.title = (sectionMeta.title || "Practice") + " · Interview Questions";
+        reviewSet = readReviewSet();
+        await loadSharedBank();
+      } catch (err) {
+        document.getElementById("sectionTitle").textContent = "Couldn’t load sections";
+        tagline.textContent = "sections.json did not load.";
+        loadNote.hidden = false;
+        loadNote.textContent = "Couldn’t load sections.json. Check your connection and refresh.";
+        qFront.textContent = "The section list didn’t load.";
+      }
+    }
+
+    function getFilteredQuestions() {
+      if (selectedCats.has("all") || selectedCats.size === 0) {
+        return [...questions];
+      }
+      return questions.filter(q => selectedCats.has(q.cat));
+    }
+
+    function updateFilterUI() {
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        const cat = btn.dataset.cat;
+        if (cat === "all") {
+          btn.classList.toggle("active", selectedCats.has("all") || selectedCats.size === 0);
+        } else {
+          btn.classList.toggle("active", selectedCats.has(cat) && !selectedCats.has("all"));
+        }
+      });
+    }
+
+    function toggleFilter(cat) {
+      if (cat === "all") {
+        selectedCats = new Set(["all"]);
+      } else {
+        selectedCats.delete("all");
+        if (selectedCats.has(cat)) selectedCats.delete(cat);
+        else selectedCats.add(cat);
+        if (selectedCats.size === 0) selectedCats.add("all");
+      }
+      updateFilterUI();
+      if (mode === "test") startTest();
+      else rebuildPracticeDeck();
+    }
+
+    function rebuildPracticeDeck() {
+      deck = getFilteredQuestions();
+      index = 0;
+      cardEl.classList.remove("flipped");
+      updateCard();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById("modePractice").classList.toggle("active", mode === "practice");
+      document.getElementById("modeTest").classList.toggle("active", mode === "test");
+      document.getElementById("modeTest").classList.toggle("test-active", mode === "test");
+
+      if (mode === "test") startTest();
+      else {
+        exitTestUI();
+        rebuildPracticeDeck();
+      }
+    }
+
+    function sampleRandom(arr, n) {
+      const copy = [...arr];
+      shuffleArray(copy);
+      return copy.slice(0, Math.min(n, copy.length));
+    }
+
+    function startTest() {
+      const pool = getFilteredQuestions();
+      deck = sampleRandom(pool, TEST_SIZE);
+      index = 0;
+      viewed = deck.map(() => false);
+      markedReview = deck.map(function (item) { return reviewSet.has(normalizeReviewText(item.q)); });
+      highestReached = 0;
+      if (deck.length) viewed[0] = true;
+
+      testActions.classList.add("visible");
+      testProgressWrap.classList.add("visible");
+      qListSide.classList.add("visible");
+      doneScreen.classList.remove("visible");
+      cardContainer.style.display = "";
+      navButtons.style.display = "";
+      cardProgress.style.display = "";
+      document.getElementById("shuffleBtn").style.display = "none";
+
+      buildSideList();
+      updateTestProgress();
+      cardEl.classList.remove("flipped");
+      updateCard();
+    }
+
+    function exitTestUI() {
+      testActions.classList.remove("visible");
+      testProgressWrap.classList.remove("visible");
+      qListSide.classList.remove("visible");
+      doneScreen.classList.remove("visible");
+      cardContainer.style.display = "";
+      navButtons.style.display = "";
+      cardProgress.style.display = "";
+      document.getElementById("shuffleBtn").style.display = "";
+    }
+
+    function buildSideList() {
+      qListSide.innerHTML = '<span class="side-label">Q</span>';
+      for (let i = 0; i < deck.length; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "q-num";
+        btn.textContent = i + 1;
+        btn.dataset.idx = i;
+        btn.addEventListener("click", () => jumpTo(i));
+        qListSide.appendChild(btn);
+      }
+      updateSideList();
+    }
+
+    function updateSideList() {
+      const buttons = qListSide.querySelectorAll(".q-num");
+      buttons.forEach((btn, i) => {
+        btn.classList.toggle("viewed", viewed[i]);
+        btn.classList.toggle("current", i === index);
+        btn.classList.toggle("review", markedReview[i]);
+      });
+    }
+
+    function updateTestProgress() {
+      const viewedCount = viewed.filter(Boolean).length;
+      const reviewCount = markedReview.filter(Boolean).length;
+      const pct = deck.length === 0 ? 0 : (viewedCount / deck.length) * 100;
+      document.getElementById("testProgressFill").style.width = pct + "%";
+      document.getElementById("testProgressLabel").textContent = viewedCount + " of " + deck.length + " viewed";
+      document.getElementById("testReviewLabel").textContent = reviewCount + " marked for review";
+    }
+
+    function toggleReview() {
+      if (mode !== "test" || !deck.length) return;
+      markedReview[index] = !markedReview[index];
+      const key = normalizeReviewText(deck[index].q);
+      if (markedReview[index]) reviewSet.add(key);
+      else reviewSet.delete(key);
+      writeReviewSet();
+      markReviewBtn.classList.toggle("active", markedReview[index]);
+      markReviewBtn.textContent = markedReview[index] ? "Marked for review ✓" : "Mark for review";
+      updateSideList();
+      updateTestProgress();
+    }
+
+    function jumpTo(i) {
+      if (mode !== "test") return;
+      if (!viewed[i]) return;
+      index = i;
+      cardEl.classList.remove("flipped");
+      updateCard();
+    }
+
+    function showDone() {
+      cardContainer.style.display = "none";
+      navButtons.style.display = "none";
+      testActions.classList.remove("visible");
+      cardProgress.style.display = "none";
+      qListSide.classList.remove("visible");
+      doneScreen.classList.add("visible");
+      document.getElementById("statViewed").textContent = viewed.filter(Boolean).length;
+      document.getElementById("statReview").textContent = markedReview.filter(Boolean).length;
+    }
+
+    function restartTest() {
+      startTest();
+    }
+
+    function updateCard() {
+      if (deck.length === 0) {
+        qFront.textContent = loadSource === "fallback" || loadSource === "empty"
+          ? (loadSource === "empty"
+            ? "No questions in this section yet. Add some in Admin, then publish."
+            : "Couldn’t load this section, and there is no saved copy on this device.")
+          : (questions.length
+            ? "No questions match your selected types. Choose different filters or add questions in Admin."
+            : "Loading questions…");
+        qBack.textContent = "";
+        catFront.textContent = "";
+        totalEl.textContent = "0";
+        currentEl.textContent = "0";
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      if (mode === "test") {
+        viewed[index] = true;
+        if (index > highestReached) highestReached = index;
+      }
+
+      const item = deck[index];
+      catFront.textContent = item.cat;
+      qFront.textContent = item.q;
+      catBack.textContent = "Focus / Notes";
+      qBack.textContent = item.tip || "Practice your answer out loud.";
+      currentEl.textContent = index + 1;
+      totalEl.textContent = deck.length;
+
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = false;
+
+      if (mode === "test") {
+        markReviewBtn.classList.toggle("active", markedReview[index]);
+        markReviewBtn.textContent = markedReview[index] ? "Marked for review ✓" : "Mark for review";
+        updateSideList();
+        updateTestProgress();
+      }
+    }
+
+    function flipCard() {
+      if (doneScreen.classList.contains("visible")) return;
+      if (!deck.length) return;
+      cardEl.classList.toggle("flipped");
+    }
+
+    function nextCard() {
+      if (!deck.length) return;
+      if (index < deck.length - 1) {
+        index++;
+        cardEl.classList.remove("flipped");
+        updateCard();
+      } else if (mode === "test") {
+        showDone();
+      }
+    }
+
+    function prevCard() {
+      if (index > 0) {
+        index--;
+        cardEl.classList.remove("flipped");
+        updateCard();
+      }
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    function shuffleDeck() {
+      if (mode === "test") return;
+      shuffleArray(deck);
+      index = 0;
+      cardEl.classList.remove("flipped");
+      updateCard();
+    }
+
+    document.getElementById("filterRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (btn) toggleFilter(btn.dataset.cat);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        flipCard();
+      } else if (e.code === "ArrowRight") nextCard();
+      else if (e.code === "ArrowLeft") prevCard();
+      else if ((e.key === "s" || e.key === "S") && mode === "practice") shuffleDeck();
+    });
+
+    window.addEventListener("focus", () => {
+      if (sectionMeta) loadSharedBank();
+      else loadSection();
+    });
+
+    loadSection();
+  </script>
+</body>
+</html>
